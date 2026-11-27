@@ -81,7 +81,7 @@ BASE_URL=http://localhost:4200 API_URL=http://localhost:8091 npx playwright test
 CLAUDE.md                     This file: routes to rules and skills
 .claude/
   ├─ settings.json            Hooks and shared permissions (settings.local.json is yours, gitignored)
-  ├─ rules/                   Always-loaded hard rules, @imported above
+  ├─ rules/                   Hard rules: 4 always loaded (@imported above), support-layer.md loads only for support/**
   ├─ skills/                  3 workflows + 4 convention references
   ├─ commands/                /generate-test  /test-review  /investigate-failure
   └─ agents/                  test-generator · test-reviewer · failure-analyzer
