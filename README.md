@@ -21,7 +21,14 @@ qa-ai-tools/
 │   │       └── bug-report/
 │   │           ├── SKILL.md
 │   │           └── references/       # Jira template, worked example
-│   └── qa-automation/                # Lessons 4–5: skills + agents/
+│   └── qa-automation/                # Lessons 4–5
+│       ├── .claude-plugin/plugin.json
+│       ├── .mcp.json                 # mobile-ios (iPhone 15) + mobile-android (Pixel 7) Playwright MCP
+│       ├── agents/mobile-tester.md   # runs test cases on one device
+│       └── skills/
+│           └── mobile-testing/
+│               ├── SKILL.md
+│               └── references/       # mobile checklist, report template, example
 ├── toolshop-automation/              # Playwright E2E framework for practicesoftwaretesting.com
 │   ├── CLAUDE.md                     # routes to rules / skills / commands / agents
 │   ├── .claude/                      # settings.json (hooks + permissions), rules, skills, commands, agents
@@ -38,7 +45,7 @@ qa-ai-tools/
 |--------|--------|--------------|
 | `qa-test-design` | ✅ Ready | `manual-test-cases` skill: designs manual test cases from requirements using EP, BVA, decision tables and state transitions, with a traceability matrix |
 | `qa-bug-investigation` | ✅ Ready | `bug-report` skill: writes reproducible bug reports in Jira format with an `[FE]`/`[BE]`/`[UI]` title prefix and severity; asks for missing required information and creates the bug only after explicit approval |
-| `qa-automation` | 🚧 Lessons 4–5 | Test automation skills and agents |
+| `qa-automation` | ✅ Ready | `mobile-testing` skill + `mobile-tester` agent: runs mobile web tests on emulated iPhone 15 (WebKit) and Pixel 7 (Chrome) via Playwright MCP, reports pass/fail and what was / wasn't tested, and drafts bug reports for failures with the `bug-report` skill |
 
 Only finished plugins are listed in `marketplace.json`. Add a plugin there when it has content.
 
@@ -52,6 +59,7 @@ From a local clone:
 /plugin marketplace add /path/to/qa_ai_tools
 /plugin install qa-test-design@qa-ai-tools
 /plugin install qa-bug-investigation@qa-ai-tools
+/plugin install qa-automation@qa-ai-tools
 ```
 
 From a Git remote:
@@ -60,7 +68,10 @@ From a Git remote:
 /plugin marketplace add <git-url-or-owner/repo>
 /plugin install qa-test-design@qa-ai-tools
 /plugin install qa-bug-investigation@qa-ai-tools
+/plugin install qa-automation@qa-ai-tools
 ```
+
+`qa-automation` needs the WebKit browser for the iPhone device: `npx @playwright/mcp@latest install-browser webkit` (use this command, not `npx playwright install` — the MCP server needs its own WebKit build). Restart Claude Code after installing so the mobile MCP servers start.
 
 ## Usage
 
@@ -71,6 +82,7 @@ Ask Claude something like:
 - "Give me test cases for the login form as CSV for TestRail"
 - "Write a bug report: the total stays discounted after I remove the coupon"
 - "Turn these notes into a Jira bug: …"
+- "Do mobile testing of product search on https://practicesoftwaretesting.com"
 
 ## Automation framework (`toolshop-automation/`)
 

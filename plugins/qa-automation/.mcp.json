@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "mobile-ios": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest", "--device", "iPhone 15", "--browser", "webkit", "--isolated"]
+    },
+    "mobile-android": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest", "--device", "Pixel 7", "--browser", "chrome", "--isolated"]
+    }
+  }
+}
