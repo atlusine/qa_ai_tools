@@ -1,0 +1,76 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Skip drafts. PRs from forks get no secrets, so they're skipped too.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # review-diff.sh needs the merge-base with the target branch
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          BASE_BRANCH: origin/${{ github.base_ref }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          track_progress: true
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(git diff:*),Bash(git log:*),Bash(git merge-base:*),Bash(bash scripts/claude-hooks/review-diff.sh:*),Read,Glob,Grep"
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            BASE: origin/${{ github.base_ref }}
+
+            You are a Senior QA Automation Engineer reviewing this pull request. You are read-only:
+            report findings, never edit files or push commits. This is a teaching repo, so explain
+            each problem briefly and give a concrete fix.
+
+            Get the diff with `gh pr diff ${{ github.event.pull_request.number }}`.
+
+            ## Changes under toolshop-automation/
+            1. Read toolshop-automation/CLAUDE.md, every file in toolshop-automation/.claude/rules/,
+               toolshop-automation/.claude/skills/review-test/SKILL.md and
+               toolshop-automation/.claude/agents/test-reviewer.md. These are the binding standards.
+            2. Run the gate from inside toolshop-automation/:
+               `cd toolshop-automation && bash scripts/claude-hooks/review-diff.sh`
+               (BASE_BRANCH is already set). Every BLOCK is a blocking finding.
+            3. Work through section 3 of the review-test skill (independence, vacuous assertions,
+               grounding, right signal, shared-site safety, invariants, titles, bookkeeping).
+               You cannot run Playwright or open the live site here; the separate "Playwright tests"
+               workflow runs the suite. Say which checks you verified only by reading.
+            4. Rank by the priorities in test-reviewer.md.
+
+            ## Changes under plugins/ or .claude-plugin/
+            Check that each SKILL.md and agent has valid frontmatter (name, description), that
+            referenced files exist, and that marketplace.json lists only plugins that have content
+            and matches each plugin.json (name, version, source path).
+
+            ## Everywhere
+            Flag committed secrets or passwords (USER_PASSWORD must come from env), and real bugs.
+            Ignore pure style nits unless a rule file requires them.
+
+            ## Output
+            - Post each specific finding as an inline comment on the line with
+              mcp__github_inline_comment__create_inline_comment, prefixed with
+              **Blocking**, **Advisory** or **Pre-existing**.
+            - Then post one summary with `gh pr comment`: counts per severity, the gate result,
+              and what you could not verify. If nothing is blocking, say so in one line.
+            - Don't invent findings to fill space. Comment only on lines this PR changed,
+              except Pre-existing findings, which go in the summary only.
