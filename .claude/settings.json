@@ -1,5 +1,10 @@
 {
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "enabledPlugins": {
+    "qa-bug-investigation@qa-ai-tools": true,
+    "qa-automation@qa-ai-tools": true,
+    "qa-test-design@qa-ai-tools": true
   }
 }
