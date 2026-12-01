@@ -1,0 +1,52 @@
+name: Claude PR review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: claude-pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: toolshop-automation/package-lock.json
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            BASE BRANCH: ${{ github.event.pull_request.base.ref }}
+
+            Review this pull request. Read `.claude/agents/pr-reviewer.md` and follow it exactly:
+            it defines which rules apply, which checks to run, the priorities and the output format.
+            Use `origin/${{ github.event.pull_request.base.ref }}` as the base for diffs and for BASE_BRANCH.
+
+            Post inline comments with `mcp__github_inline_comment__create_inline_comment`
+            and the summary with `gh pr comment ${{ github.event.pull_request.number }} --body-file <file>`.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 40
+            --allowedTools "Read,Glob,Grep,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(npm ci:*),Bash(npx eslint:*),Bash(bash scripts/claude-hooks/review-diff.sh:*),Bash(BASE_BRANCH=*),Bash(cd:*),Write,mcp__github_inline_comment__create_inline_comment"
