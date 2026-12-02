@@ -49,4 +49,5 @@ I wrote 5 tests with 11 planted bugs on a local-only branch, plus 1 correct cont
 - In CI there's no browser MCP, so selectors are grounded by grep only.
 - The public site can show a bot check to CI runners; that is reported as "blocked by
   environment", never bypassed.
-- It uses the repo's `CLAUDE_CODE_OAUTH_TOKEN` secret.
+- It uses the repo's `CLAUDE_CODE_OAUTH_TOKEN` secret, and it runs the PR's own specs in the
+  same job. Only trusted people should add the label (fork PRs are skipped anyway).
