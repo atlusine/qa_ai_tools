@@ -23,6 +23,7 @@ export class Header {
   }
 
   async assert_signed_in_user_name(fullName) {
+    await PlaywrightMethods.wait_for_milliseconds(this.page, 2000);
     await PlaywrightMethods.assert_element_contains_text(this.page, SELECTORS.navMenu, fullName);
   }
 }

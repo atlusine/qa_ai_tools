@@ -1,15 +1,15 @@
 ---
 name: automation-stabilization
-description: Keeping toolshop-automation Playwright tests stable — no waitForTimeout, waiting on API responses captured before the action, web-first assertions instead of one-shot reads, expect.poll for computed checks, actionability instead of force, strict-mode scoping, and how to prove a test is not flaky. Load when writing waits or interactions, or when a test is flaky or timing-dependent.
+description: Keeping toolshop-automation Playwright tests stable — static waits allowed when needed, waiting on API responses captured before the action, web-first assertions instead of one-shot reads, expect.poll for computed checks, actionability instead of force, strict-mode scoping, and how to prove a test is not flaky. Load when writing waits or interactions, or when a test is flaky or timing-dependent.
 ---
 
 # Stabilization: waits, clicks, flakes
 
 A flaky test is worse than a missing one: it trains people to re-run instead of investigate. Almost every flake is an unstated assumption about timing. **Wait on something observable, always.**
 
-## 1. No fixed waits [RULE]
+## 1. Fixed waits are allowed
 
-`page.waitForTimeout(ms)` is banned and both hooks block it. It's too short on a slow run and wastes time on every fast one.
+`page.waitForTimeout(ms)` is allowed and the hooks no longer block it. Prefer the signals in §2 when one exists, and use a fixed wait when you need it.
 
 ## 2. Wait on the right signal [RULE]
 

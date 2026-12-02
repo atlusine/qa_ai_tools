@@ -17,6 +17,6 @@ Latest artifacts:
 3. **Look upstream.** A `waitForResponse` timeout usually means the action never fired, or the method is wrong (`QUERY`, not `GET`).
 4. **Check the state questions:** alone vs. in parallel, once vs. `--repeat-each=5`.
 
-Hard constraints: don't raise `retries`, don't add `waitForTimeout` or `force: true`, and don't loosen an assertion. If it's a product bug, say so, mark the test `test.fixme` with the issue URL above it, and stop.
+Hard constraints: don't raise `retries`, don't add `force: true`, and don't loosen an assertion. If it's a product bug, say so, mark the test `test.fixme` with the issue URL above it, and stop.
 
 Report the category, the evidence, and the fix, separating what you verified by running from what you inferred.

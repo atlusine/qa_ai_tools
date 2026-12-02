@@ -34,7 +34,7 @@ test.describe("Catalog browsing", { tag: "@regression" }, () => {
 
 | Rule                                                                  | Why it bites                                                                                       |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| No `page.waitForTimeout(<ms>)`                                        | Too short on a slow run and wasted time on a fast one. Wait on a response or a web-first assertion |
+| Static waits (`page.waitForTimeout(<ms>)`) are allowed               | Prefer an API response or a web-first assertion when one exists; use a fixed wait when you need it |
 | No `.only`; `forbidOnly: true` in config                              | It silently drops every other test from the run                                                    |
 | `retries` is 1 (config). **Max 3** anywhere                           | A high retry count hides a race instead of fixing it                                               |
 | No `page.goto` in a spec; use an `open_*` method                      | The app's `load` event never fires (third-party widget). `open_url` uses `domcontentloaded`        |

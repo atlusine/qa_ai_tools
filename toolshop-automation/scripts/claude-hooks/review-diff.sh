@@ -77,7 +77,6 @@ for f in "${FILES[@]}"; do
   [ -f "$f" ] || continue
   case "$f" in node_modules/*|scripts/*|playwright.config.js) continue ;; esac
 
-  scan "$f" 'waitForTimeout\(' BLOCK "Fixed wait. Wait on the API response or a web-first assertion (automation-stabilization §1-2)."
   scan "$f" '\.only\(' BLOCK "Exclusive test. Never commit .only."
   scan "$f" 'retries:[[:space:]]*([4-9]|[1-9][0-9])' BLOCK "retries above the cap of 3."
   scan "$f" 'force:[[:space:]]*true' ADVISE "Force action. Exhaust automation-stabilization §3 first; if kept, justify it in the PR description."

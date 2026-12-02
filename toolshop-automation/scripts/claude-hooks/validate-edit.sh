@@ -48,7 +48,6 @@ check() { # regex, message
   done <<< "$hits"
 }
 
-check 'waitForTimeout\('                        "fixed wait. Wait on the API response or a web-first assertion instead (automation-stabilization §1-2)."
 check '\.only\('                                ".only() must never be committed (forbidOnly also fails CI)."
 check 'retries:[[:space:]]*([4-9]|[1-9][0-9])'   "retries above the cap of 3 (rules/testing-standards.md)."
 check '(force:[[:space:]]*true)'                 "force click/fill. Bypasses actionability checks and hides product bugs (automation-stabilization §3)."

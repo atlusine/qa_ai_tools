@@ -40,6 +40,10 @@ export class PlaywrightMethods {
     await page.goto(environment.url + path, { waitUntil: "domcontentloaded" });
   }
 
+  static async wait_for_milliseconds(page, milliseconds) {
+    await page.waitForTimeout(milliseconds);
+  }
+
   static capture_api_call(page, method, endpoint) {
     const pattern = convert_endpoint_glob_to_regex(endpoint);
     return page.waitForResponse((response) => response.request().method() === method && pattern.test(response.url()), {

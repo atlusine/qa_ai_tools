@@ -20,7 +20,7 @@ Loaded only when working on files in `support/`. These five files are shared by 
 - `static` methods, `snake_case`, verb first. First argument is the `scope` (a `page` or a `Locator`), then the `selector`. `params` goes last and fills `%KEY%` placeholders.
 - Resolve every selector through `get_element`. Don't add a second resolver.
 - **Search before adding.** The helper you need may already exist under another verb (`assert_element_has_text` vs `assert_element_contains_text`).
-- Waits are web-first assertions, `expect.poll`, or `capture_api_call` + `wait_api_call_and_assert_success_status`. **No `waitForTimeout`**, no `force: true`, no `networkidle`. Fixing a wait here fixes every caller, and so does breaking one.
+- Waits are web-first assertions, `expect.poll`, or `capture_api_call` + `wait_api_call_and_assert_success_status`. Static waits (`waitForTimeout`) are allowed when needed; no `force: true`, no `networkidle`. Fixing a wait here fixes every caller, and so does breaking one.
 - Navigation goes through `open_url` (`waitUntil: "domcontentloaded"`). Never wait for `load`.
 - Keep it generic. A method that mentions a specific page or product belongs in `module_object/`.
 

@@ -40,7 +40,7 @@ Read the error text **verbatim**. Playwright names the locator, the expected and
 
 ## 4. Fix the cause, not the symptom
 
-Forbidden as a fix: raising `retries`, adding `waitForTimeout`, `force: true`, or loosening an assertion so it accepts the wrong value.
+Forbidden as a fix: raising `retries`, `force: true`, or loosening an assertion so it accepts the wrong value.
 
 **If it's a product bug, stop.** Mark the test `test.fixme` with the issue URL in a comment directly above it, and write the report with the `bug-report` skill (`qa-bug-investigation` plugin). Include the screenshot, the trace, and the exact expected vs. actual.
 

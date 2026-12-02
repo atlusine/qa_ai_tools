@@ -11,7 +11,7 @@ export const users = {
 export function get_user_password() {
   const password = process.env.USER_PASSWORD;
   if (!password) {
-    throw new Error("USER_PASSWORD is not set. Copy .env.example to .env");
+    throw new Error("USER_PASSWORD is not set. Copy .env to .env");
   }
   return password;
 }
