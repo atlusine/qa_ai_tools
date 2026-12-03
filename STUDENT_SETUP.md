@@ -168,6 +168,8 @@ npx playwright test --ui-port=0
 
 Open the `http://localhost:...` URL it prints. The tests still run against the real site; only the control panel runs on your computer. In `toolshop-automation/` the same command is `npm run test:ui`.
 
+To also watch Chrome run each test, add `--headed` (`npx playwright test --ui-port=0 --headed`, or `npm run test:ui:headed` in `toolshop-automation/`).
+
 ## Troubleshooting
 
 | Problem | Fix |
