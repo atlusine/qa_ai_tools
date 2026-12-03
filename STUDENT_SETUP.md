@@ -160,6 +160,14 @@ npx playwright show-report
 
 Videos of failed tests are saved as `.webm` files in the `test-results/` folder and are shown in the report.
 
+To pick tests and watch each step, open UI mode in your browser:
+
+```bash
+npx playwright test --ui-port=0
+```
+
+Open the `http://localhost:...` URL it prints. The tests still run against the real site; only the control panel runs on your computer. In `toolshop-automation/` the same command is `npm run test:ui`.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -169,6 +177,7 @@ Videos of failed tests are saved as `.webm` files in the `test-results/` folder 
 | `npm install -g` fails with a permission error (macOS/Linux) | Use the `curl` installer from Step 2 instead of npm |
 | `/plugin marketplace add` fails | Check the spelling `atlusine/qa_ai_tools`, and that you're connected to the internet. Or clone the repository and add it from the folder |
 | The browser doesn't start ("Executable doesn't exist") | Run `npx playwright install chromium` |
+| `npx playwright test --ui` opens a window with no tests | Use `npx playwright test --ui-port=0` (or `npm run test:ui` in `toolshop-automation/`) and open the URL it prints in your browser |
 | Linux: browser fails with missing libraries | Run `npx playwright install --with-deps chromium` (asks for your password) |
 | Claude can't find a Jira ticket | Check that you accepted the Jira invite and can open the ticket in your browser. Then check `/mcp` shows Atlassian as connected |
 | Search results differ from the lesson | The practice site is shared and its data can change. Tell your teacher which results you see |

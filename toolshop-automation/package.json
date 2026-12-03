@@ -7,6 +7,7 @@
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
     "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui-port=0",
     "report": "playwright show-report report",
     "review": "bash scripts/claude-hooks/review-diff.sh",
     "lint": "eslint .",
