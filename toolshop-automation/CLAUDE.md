@@ -55,7 +55,7 @@ For test *design* (which cases to write), use the `qa-test-design` plugin's `man
 
 ```bash
 npm install && npx playwright install chromium && cp .env .env   # once, then set USER_PASSWORD in .env
-npx playwright test                                # everything (10 tests, ~10 s)
+npx playwright test                                # everything (22 tests)
 npx playwright test --grep @smoke                  # smoke suite only
 npx playwright test tests/regression/regression_test_guest_cart.spec.js
 npx playwright test -g "TC09"                      # one test by id
@@ -115,6 +115,18 @@ support/
 | TC08 | regression | Empty registration form shows required-field errors                  |
 | TC09 | regression | Cart quantity change recomputes line price and total                 |
 | TC10 | regression | Removing the only product empties the cart                           |
+| TC11 | regression | SCRUM-17 SRCH-02: search is not case-sensitive (pliers / PLIERS / Pliers) |
+| TC12 | regression | SCRUM-17 SRCH-03: unknown term shows "There are no products found.", no cards, no pager |
+| TC13 | regression | SCRUM-17 SRCH-04: reset (X) empties the box and restores the page-1 list |
+| TC14 | regression | SCRUM-17 SRCH-05: Name (A–Z) is in order across every page          |
+| TC15 | regression | SCRUM-17 SRCH-06: Price (Low–High) never drops across every page     |
+| TC16 | regression | SCRUM-17 SRCH-07: Price (High–Low) is descending                     |
+| TC17 | regression | SCRUM-17 SRCH-08: Pliers filter lists only Pliers-category products (all pages) |
+| TC18 | regression | SCRUM-17 SRCH-09: Pliers + Hammer filter lists both, nothing else    |
+| TC19 | regression | SCRUM-17 SRCH-10: search "hammer" + Price (Low–High)                 |
+| TC20 | regression | SCRUM-17 SRCH-11: paging lists every product once; count = total    |
+| TC21 | regression | SCRUM-17 SRCH-12: Long Nose Pliers card shows "Out of stock"        |
+| TC22 | regression | Checkout recording: 2 products (badges, price, description, specs) → cart lines and total → Sign-in step |
 
 ---
 

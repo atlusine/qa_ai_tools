@@ -46,6 +46,22 @@ export class CartPage {
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.cartTotal, expectedLinePrice);
   }
 
+  async proceed_to_checkout() {
+    await PlaywrightMethods.click_on_element_when_visible(this.page, SELECTORS.cartProceedToCheckoutButton);
+  }
+
+  async assert_cart_line(productName, quantity, unitPrice) {
+    const row = this.get_cart_row(productName);
+    await PlaywrightMethods.assert_element_has_value(row, SELECTORS.cartRowQuantityInput, quantity);
+    await PlaywrightMethods.assert_element_has_text(row, SELECTORS.cartRowUnitPrice, this.format_price(unitPrice));
+    await PlaywrightMethods.assert_element_has_text(row, SELECTORS.cartRowLinePrice, this.format_price(unitPrice * quantity));
+  }
+
+  async assert_cart_total(lines) {
+    const total = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
+    await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.cartTotal, this.format_price(total));
+  }
+
   async assert_cart_is_empty(removedProductName) {
     await PlaywrightMethods.assert_text_visible(this.page, alertMessages.cart.emptyCart);
     await expect(this.get_cart_row(removedProductName)).toHaveCount(0);
