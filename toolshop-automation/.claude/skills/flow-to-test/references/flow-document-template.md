@@ -9,7 +9,7 @@ Fill in every section in this order. A section with nothing in it stays, with "N
 | --- | --- |
 | Source | <spec: Jira key / file>; <recording.json (N steps)>; <video (m:ss)> |
 | App | <base URL actually tested> |
-| Automated as | **TC<nn>**, `tests/<suite>/<file>.spec.js` (`@<tag>`) |
+| Automated as | **TC<nn>–TC<mm>** (one test per logical part), `tests/<suite>/<file>.spec.js` (`@<tag>`) |
 | Actor | Guest / Customer / Admin |
 | Priority | High / Medium / Low |
 
@@ -46,9 +46,17 @@ Fill in every section in this order. A section with nothing in it stays, with "N
 
 - <stale ids, shared-data drift, elements without data-test, DOM vs. visual text differences, findings>
 
-## Automation mapping (TC<nn>)
+## Test cases (flow split into logical parts)
 
-| Steps | Module-object call |
-| --- | --- |
-| 1 | `catalogPage.open_catalog()` |
+| TC | Title | Doc steps | Setup |
+| --- | --- | --- | --- |
+| TC<nn> | <action> and verify <one goal> | 1–3 | `open_*` or `flows/` method |
+
+Every doc step appears in exactly one row.
+
+## Automation mapping
+
+| TC | Steps | Module-object call |
+| --- | --- | --- |
+| TC<nn> | 1 | `catalogPage.open_catalog()` |
 ```

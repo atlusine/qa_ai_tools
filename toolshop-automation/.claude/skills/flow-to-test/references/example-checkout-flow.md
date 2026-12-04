@@ -4,7 +4,7 @@
 | --- | --- |
 | Source | `Recording checkout.json` (Chrome DevTools Recorder, 71 steps) + `checkout_flow.mp4` (3 min 44 s) |
 | App | https://practicesoftwaretesting.com |
-| Automated as | **TC22**, `toolshop-automation/tests/regression/regression_test_guest_checkout.spec.js` (`@regression`) |
+| Automated as | **TC22–TC26** (one test per logical part), `toolshop-automation/tests/regression/regression_test_guest_checkout.spec.js` (`@regression`) |
 | Actor | Guest (not signed in) |
 | Priority | High |
 
@@ -52,7 +52,7 @@ No spec given (recording and video only). The flow is the only source of expecte
 | 20 | More Login attempts | Still **"Account locked, too many failed attempts. Please contact the administrator."** | 188–220 s |
 | 21 | Recording ends on the Sign-in step | Checkout cannot continue | 224 s |
 
-**Why steps 17–21 are excluded:** they log in to the **shared** demo account with wrong passwords. The recording itself shows the account getting **locked** (172 s), which blocks it for every student until the site resets. Repeating that in CI on every run is forbidden by the project rules ("Never log in with wrong passwords against the shared demo accounts"). The automated test stops at the Sign-in step (step 16). Already covered elsewhere:
+**Why steps 17–21 are excluded:** they log in to the **shared** demo account with wrong passwords. The recording itself shows the account getting **locked** (172 s), which blocks it for every student until the site resets. Repeating that in CI on every run is forbidden by the project rules ("Never log in with wrong passwords against the shared demo accounts"). The automated tests stop at the Sign-in step (step 16, TC26). Already covered elsewhere:
 
 - *Invalid email or password*: **TC07**, using a non-existent account, so nothing gets locked.
 - *Password length is invalid*: not automated yet. It needs a client-side-only check that never submits a login.
@@ -65,22 +65,32 @@ No spec given (recording and video only). The flow is the only source of expecte
 - The **Pliers** and **brand** badges have no `data-test`. The test locates them by `span.badge[aria-label="category"]` / `[aria-label="brand"]` (the only CSS fallbacks added).
 - Spec values are rendered as value + unit (`750` + `mm`). The DOM text is `750mm`; the space is CSS only.
 
-## Automation mapping (TC22)
+## Test cases (flow split into logical parts)
 
-| Steps | Module-object call |
-| --- | --- |
-| 1 | `catalogPage.open_catalog()` |
-| 2 | `catalogPage.open_product("Combination Pliers")`, `productPage.assert_product_overview(...)` |
-| 2a | `productPage.assert_product_image_loaded("Combination Pliers")` |
-| 3 | inside `assert_product_overview` (description) |
-| 4 | `productPage.add_product_to_cart()` (waits on `POST /carts/*`, asserts toast), `header.assert_cart_quantity_badge(1)` |
-| 5 | `header.assert_logo_displayed()`, `catalogPage.open_catalog()` |
-| 6 | `catalogPage.filter_products_by_category("Pliers")` |
-| 7, 9 | `catalogPage.open_product("Bolt Cutters")`, `productPage.assert_product_overview(...)` |
-| 8 | `productPage.assert_product_specifications("Specifications", [...6 rows])` |
-| 10 | `productPage.increase_quantity_to(3)` |
-| 11 | `productPage.add_product_to_cart()`, `header.assert_cart_quantity_badge(4)` |
-| 12 | `header.open_cart()` |
-| 13–14 | `cartPage.assert_cart_line(name, quantity, unitPrice)` × 2 |
-| 15 | `cartPage.assert_cart_total(lines)` |
-| 16 | `cartPage.proceed_to_checkout()`, `checkoutSignInPage.assert_sign_in_step_opened()` |
+| TC | Title | Doc steps | Setup |
+| --- | --- | --- | --- |
+| TC22 | Open a product and verify its name, badges, price, description and image | 1, 2, 2a, 3 | `open_catalog` |
+| TC23 | Filter by category, open a product and verify its details and specs | 5, 6, 7, 8, 9 | `open_catalog` |
+| TC24 | Add two products and verify the cart badge counts every item | 4, 10, 11 | none (adding is the test) |
+| TC25 | Open the cart and verify each line price and the cart total | 12, 13, 14, 15 | `flowShopping.add_product_to_cart` ×2 |
+| TC26 | Proceed to checkout from the cart and verify the sign-in step opens | 16 | `flowShopping.add_product_to_cart` |
+
+Every doc step appears in exactly one row. Each test builds its own state, so they run in parallel and in any order.
+
+## Automation mapping
+
+| TC | Steps | Module-object call |
+| --- | --- | --- |
+| TC22 | 1 | `catalogPage.open_catalog()` |
+| TC22 | 2, 3 | `catalogPage.open_product("Combination Pliers")`, `productPage.assert_product_overview(...)` (name, badges, price, description) |
+| TC22 | 2a | `productPage.assert_product_image_loaded("Combination Pliers")` |
+| TC23 | 5 | `catalogPage.open_catalog()`, `header.assert_logo_displayed()` |
+| TC23 | 6 | `catalogPage.filter_products_by_category("Pliers")` |
+| TC23 | 7, 9 | `catalogPage.open_product("Bolt Cutters")`, `productPage.assert_product_overview(...)` |
+| TC23 | 8 | `productPage.assert_product_specifications("Specifications", [...6 rows])` |
+| TC24 | 4 | `flowShopping.add_product_to_cart(combinationPliers, 1)` (asserts the toast), `header.assert_cart_quantity_badge(1)` |
+| TC24 | 10, 11 | `flowShopping.add_product_to_cart(boltCutters, 3)` (+ clicked twice), `header.assert_cart_quantity_badge(4)` |
+| TC25 | 12 | setup ×2, then `header.open_cart()` |
+| TC25 | 13–14 | `cartPage.assert_cart_line(name, quantity, unitPrice)` × 2 |
+| TC25 | 15 | `cartPage.assert_cart_total(lines)` |
+| TC26 | 16 | setup, `header.open_cart()`, `cartPage.proceed_to_checkout()`, `checkoutSignInPage.assert_sign_in_step_opened()` |

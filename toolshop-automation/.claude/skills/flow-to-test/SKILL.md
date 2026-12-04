@@ -5,7 +5,7 @@ description: Use when asked to automate a test from a screen recording (.mp4/.we
 
 # Flow to test
 
-Turns whatever evidence the user gives (spec, video, recording) into **one flow document** of exact steps and assertions, compares it with the spec, then implements the flow with `create-test`. The flow document is the contract: the test implements it, nothing more and nothing less.
+Turns whatever evidence the user gives (spec, video, recording) into **one flow document** of exact steps and assertions, compares it with the spec, splits the flow into small logical parts, and implements **one test per part** with `create-test`. The flow document is the contract: together the tests implement it, nothing more and nothing less.
 
 ## Inputs (from the arguments)
 
@@ -31,10 +31,34 @@ At least one of the three inputs is required. Ask for a missing path. Don't gues
 3. **Compare with the spec**, if given: an AC → flow-step matrix with the status *covered*, *spec only* (gap in the flow), *flow only* (extra), or *conflict* (the app did something different from the AC: possible bug). Recommend; don't silently add spec-only cases to the test.
 4. **Exclude what must not be automated**, with the reason written in the doc: wrong-password or lockout attempts on shared demo accounts, changes to shared account data, anything that breaks other users (`rules/testing-standards.md`). Offer a safe equivalent (a non-existent account, a guest flow).
 5. **Ground the flow in the live app now**, not from the recording: the Playwright MCP browser, following `rules/app-under-test.md`. Recorded ids, URLs and prices can be stale. Re-read every expected string and value, and note every element without a `data-test`.
-6. **Write the flow document** from `references/flow-document-template.md`, to `--out`. A worked example: `references/example-checkout-flow.md`.
-7. **Implement**: load `create-test` and follow it for each automated test. A *test case* = one independent `test()` per observable goal. Keep the doc's step numbers in the mapping table. Selectors, messages, module-object methods, then the spec; the `validate-edit` hook runs on every write.
-8. **Prove and gate**: `--retries=0 --repeat-each=3` for the new test, make it fail once on purpose, `bash scripts/claude-hooks/review-diff.sh`, then add rows to *Implemented test cases* in `CLAUDE.md`. If the user said not to run tests, skip the runs and say that you skipped them.
-9. **Report**: the flow doc path, the test ids and files, the comparison verdict, excluded steps with reasons, and what you ran vs. what you assumed.
+6. **Split the flow into logical parts** (see *Splitting a flow* below). Each part is one test case.
+7. **Write the flow document** from `references/flow-document-template.md`, to `--out`, including the split table. A worked example: `references/example-checkout-flow.md`.
+8. **Implement**: load `create-test` and follow it for each test case. Setup shared by several parts goes into a `flows/` method first; then selectors, messages, module-object methods, then one `test()` per part in the same spec file. The `validate-edit` hook runs on every write.
+9. **Prove and gate**: `--retries=0 --repeat-each=3` for the new tests (they run in parallel, which also proves they don't depend on each other), make one fail on purpose, `bash scripts/claude-hooks/review-diff.sh`, then add rows to *Implemented test cases* in `CLAUDE.md`. If the user said not to run tests, skip the runs and say that you skipped them.
+10. **Report**: the flow doc path, the test ids and the part each one covers, the files, the comparison verdict, excluded steps with reasons, and what you ran vs. what you assumed.
+
+## Splitting a flow
+
+A recording is one long journey; the tests check it in small parts. Cut the flow wherever the user reaches a **new goal**: a page is viewed and verified, an item is added, a summary (cart, order) is verified, the next step of a wizard is reached. Each part becomes one test case:
+
+| A test case has | Rule |
+| --- | --- |
+| One goal | the title names it: `TC<nn> <action> and verify <that goal>` (≤85 chars) |
+| Its own setup | reaches the part's starting state through `open_*` or a `flows/` method (e.g. `flowShopping.add_product_to_cart(product, quantity)`), **never** by relying on an earlier test |
+| Only its part's steps | act and assert just the doc steps mapped to it |
+| A small body | about 3–8 module-object calls. More than ~10 calls, or a second "and verify" goal, means split again |
+
+Every doc step maps to exactly one test case. Setup steps that another test already verifies are run through the flow method, not asserted again. Keep the parts in one spec file, in one `describe`, in flow order.
+
+Example: the checkout recording (2 products → cart → sign-in) became five tests, not one:
+
+| TC | Part | Setup |
+| --- | --- | --- |
+| TC22 | product page: name, badges, price, description, image | `open_catalog` |
+| TC23 | category filter → second product: details, specs | `open_catalog` |
+| TC24 | adding products updates the cart badge | none (adding is the test) |
+| TC25 | cart lines and total | `flowShopping.add_product_to_cart` ×2 |
+| TC26 | proceed to checkout opens Sign-in | `flowShopping.add_product_to_cart` |
 
 ## Quick reference
 
@@ -57,4 +81,6 @@ At least one of the three inputs is required. Ask for a missing path. Don't gues
 - Navigating with a recorded `/product/<id>` URL: it returns 404 after the next data reset.
 - Replaying a recorded login on a shared account: the recording itself may be what locked it.
 - Copying a value from the video (`750 mm`) instead of the DOM (`750` + `mm`).
+- Writing the whole recording as one long `test()`: one failure hides every later check, and the title can't say what failed.
+- Chaining parts: a test that expects the cart filled by the previous test breaks under `fullyParallel`. Use a `flows/` setup method.
 - Dropping a recorded step from the test because it's hard to implement, instead of listing it as excluded or blocked in the doc.

@@ -57,7 +57,7 @@ For test *design* (which cases to write), use the `qa-test-design` plugin's `man
 
 ```bash
 npm install && npx playwright install chromium && cp .env .env   # once, then set USER_PASSWORD in .env
-npx playwright test                                # everything (22 tests)
+npx playwright test                                # everything (26 tests)
 npx playwright test --grep @smoke                  # smoke suite only
 npx playwright test tests/regression/regression_test_guest_cart.spec.js
 npx playwright test -g "TC09"                      # one test by id
@@ -128,7 +128,11 @@ support/
 | TC19 | regression | SCRUM-17 SRCH-10: search "hammer" + Price (Low–High)                 |
 | TC20 | regression | SCRUM-17 SRCH-11: paging lists every product once; count = total    |
 | TC21 | regression | SCRUM-17 SRCH-12: Long Nose Pliers card shows "Out of stock"        |
-| TC22 | regression | Checkout recording: 2 products (badges, price, description, specs) → cart lines and total → Sign-in step |
+| TC22 | regression | Checkout flow: Combination Pliers page shows name, badges, price, description, loaded image |
+| TC23 | regression | Checkout flow: Pliers filter → Bolt Cutters page shows details and 6 specification rows |
+| TC24 | regression | Checkout flow: adding 1 + 3 items updates the cart badge to 1, then 4 |
+| TC25 | regression | Checkout flow: cart lines (1 × $14.15, 3 × $48.41) and total $159.38 |
+| TC26 | regression | Checkout flow: Proceed to checkout opens the Sign-in step |
 
 ---
 

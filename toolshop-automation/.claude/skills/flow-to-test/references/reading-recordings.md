@@ -62,4 +62,4 @@ What to record from each frame:
 
 - **Excluded**: steps that would harm shared state (wrong passwords on demo accounts, profile changes). Write them in the doc's *Recorded but not automated* table with the observed result and the reason.
 - **End point**: the last step that can be automated safely. Example: stop at "Sign-in step shown" when the recorded login was a failure on a shared account.
-- **Split**: if the recording covers two independent goals, write one `test()` per goal. Each test sets up its own state; none depends on another.
+- **Split**: cut the flow into logical parts, one `test()` per part (see *Splitting a flow* in `SKILL.md`). Each test sets up its own state through `open_*` or a `flows/` method; none depends on another.
