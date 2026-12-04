@@ -61,6 +61,8 @@ npx playwright test tests/regression/regression_test_guest_cart.spec.js
 npx playwright test -g "TC09"                      # one test by id
 npx playwright test --retries=0 --repeat-each=3    # flake check before committing a new test
 npx playwright test --headed --workers=1           # watch it
+npm run test:ui                                    # UI mode in the browser (--ui-port=0): open the URL it prints
+npm run test:ui:headed                             # same, and Chrome opens so you can watch each run
 npx playwright show-report report                  # HTML report: screenshots, video, trace on failure
 npx playwright show-trace test-results/<dir>/trace.zip
 bash scripts/claude-hooks/review-diff.sh           # pre-commit gate (also: npm run review)
