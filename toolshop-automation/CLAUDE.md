@@ -22,6 +22,7 @@ The rules above are the hard edges. The depth lives in skills, so load the one t
 | Task                                                    | Load                       |
 | ------------------------------------------------------- | -------------------------- |
 | **Write a new test** (procedure, end to end)            | `create-test`              |
+| **Test from a video / Recorder JSON / spec + AC**       | `flow-to-test`             |
 | **A test is failing or flaky**                          | `analyze-failure`          |
 | **About to commit or open a PR**                        | `review-test`              |
 | Creating, naming or placing a `.spec.js`                | `automation-conventions`   |
@@ -29,13 +30,14 @@ The rules above are the hard edges. The depth lives in skills, so load the one t
 | Naming or formatting anything                           | `automation-code-style`    |
 | Waits, clicks, timing, flakiness                        | `automation-stabilization` |
 
-The first three are workflows. The rest are the conventions those workflows apply.
+The first four are workflows. The rest are the conventions those workflows apply.
 
 ## Slash commands
 
 |                                           |                                                    |
 | ----------------------------------------- | -------------------------------------------------- |
 | `/generate-test <scenario \| test case>`  | Write the spec, grounded in the live DOM, then run it |
+| `/generate-from-flow [--spec] [--video] [--recording]` | Flow document from a recording + spec comparison, then the test |
 | `/investigate-failure <spec \| error>`    | Classify and diagnose a failure                    |
 | `/test-review [path]`                     | Run the full gate over the diff                    |
 
@@ -55,7 +57,7 @@ For test *design* (which cases to write), use the `qa-test-design` plugin's `man
 
 ```bash
 npm install && npx playwright install chromium && cp .env .env   # once, then set USER_PASSWORD in .env
-npx playwright test                                # everything (10 tests, ~10 s)
+npx playwright test                                # everything (26 tests)
 npx playwright test --grep @smoke                  # smoke suite only
 npx playwright test tests/regression/regression_test_guest_cart.spec.js
 npx playwright test -g "TC09"                      # one test by id
@@ -84,8 +86,8 @@ CLAUDE.md                     This file: routes to rules and skills
 .claude/
   ├─ settings.json            Hooks and shared permissions (settings.local.json is yours, gitignored)
   ├─ rules/                   Hard rules: 4 always loaded (@imported above), support-layer.md loads only for support/**
-  ├─ skills/                  3 workflows + 4 convention references
-  ├─ commands/                /generate-test  /test-review  /investigate-failure
+  ├─ skills/                  4 workflows + 4 convention references
+  ├─ commands/                /generate-test  /generate-from-flow  /test-review  /investigate-failure
   └─ agents/                  test-generator · test-reviewer · failure-analyzer
 scripts/claude-hooks/         session-context · validate-edit · lint-before-commit · review-diff
 playwright.config.js          baseURL, testIdAttribute=data-test, retries 1, video/trace on failure
@@ -115,6 +117,22 @@ support/
 | TC08 | regression | Empty registration form shows required-field errors                  |
 | TC09 | regression | Cart quantity change recomputes line price and total                 |
 | TC10 | regression | Removing the only product empties the cart                           |
+| TC11 | regression | SCRUM-17 SRCH-02: search is not case-sensitive (pliers / PLIERS / Pliers) |
+| TC12 | regression | SCRUM-17 SRCH-03: unknown term shows "There are no products found.", no cards, no pager |
+| TC13 | regression | SCRUM-17 SRCH-04: reset (X) empties the box and restores the page-1 list |
+| TC14 | regression | SCRUM-17 SRCH-05: Name (A–Z) is in order across every page          |
+| TC15 | regression | SCRUM-17 SRCH-06: Price (Low–High) never drops across every page     |
+| TC16 | regression | SCRUM-17 SRCH-07: Price (High–Low) is descending                     |
+| TC17 | regression | SCRUM-17 SRCH-08: Pliers filter lists only Pliers-category products (all pages) |
+| TC18 | regression | SCRUM-17 SRCH-09: Pliers + Hammer filter lists both, nothing else    |
+| TC19 | regression | SCRUM-17 SRCH-10: search "hammer" + Price (Low–High)                 |
+| TC20 | regression | SCRUM-17 SRCH-11: paging lists every product once; count = total    |
+| TC21 | regression | SCRUM-17 SRCH-12: Long Nose Pliers card shows "Out of stock"        |
+| TC22 | regression | Checkout flow: Combination Pliers page shows name, badges, price, description, loaded image |
+| TC23 | regression | Checkout flow: Pliers filter → Bolt Cutters page shows details and 6 specification rows |
+| TC24 | regression | Checkout flow: adding 1 + 3 items updates the cart badge to 1, then 4 |
+| TC25 | regression | Checkout flow: cart lines (1 × $14.15, 3 × $48.41) and total $159.38 |
+| TC26 | regression | Checkout flow: Proceed to checkout opens the Sign-in step |
 
 ---
 

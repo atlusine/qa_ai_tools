@@ -109,6 +109,14 @@ export class PlaywrightMethods {
     await expect(this.get_element(scope, selector, params).first()).toBeVisible();
   }
 
+  static async assert_image_loaded(scope, selector, params) {
+    const image = this.get_element(scope, selector, params);
+    await expect(image).toBeVisible();
+    await expect
+      .poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0), { message: "the image should be fully loaded" })
+      .toBe(true);
+  }
+
   static async assert_element_has_text(scope, selector, text, params) {
     await expect(this.get_element(scope, selector, params)).toHaveText(text);
   }

@@ -18,6 +18,10 @@ export class Header {
     await PlaywrightMethods.assert_page_url_includes_text(this.page, "/checkout");
   }
 
+  async assert_logo_displayed() {
+    await PlaywrightMethods.assert_element_visible(this.page, SELECTORS.navLogoLink);
+  }
+
   async assert_cart_quantity_badge(quantity) {
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.cartQuantityBadge, String(quantity));
   }

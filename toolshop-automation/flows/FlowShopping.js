@@ -10,6 +10,14 @@ export class FlowShopping {
     this.header = new Header(page);
   }
 
+  async add_product_to_cart(product, quantity) {
+    await this.catalogPage.open_catalog();
+    await this.catalogPage.filter_products_by_category(product.category);
+    await this.catalogPage.open_product(product.name);
+    await this.productPage.increase_quantity_to(quantity);
+    await this.productPage.add_product_to_cart();
+  }
+
   async add_first_catalog_product_to_cart(quantity = 1) {
     await this.catalogPage.open_catalog();
     const product = await this.catalogPage.get_first_product_card_details();

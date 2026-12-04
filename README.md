@@ -82,7 +82,7 @@ npm install && npx playwright install chromium && cp .env.example .env   # then 
 npx playwright test            # or: npx playwright test --grep @smoke
 npm run test:ui                # UI mode in your browser: open the URL it prints
 npm run test:ui:headed         # same, and Chrome opens so you can watch each run
-claude                         # then: /generate-test, /investigate-failure, /test-review
+claude                         # then: /generate-test, /generate-from-flow, /investigate-failure, /test-review
 ```
 
 ## Adding a plugin
