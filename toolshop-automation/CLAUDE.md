@@ -22,6 +22,7 @@ The rules above are the hard edges. The depth lives in skills, so load the one t
 | Task                                                    | Load                       |
 | ------------------------------------------------------- | -------------------------- |
 | **Write a new test** (procedure, end to end)            | `create-test`              |
+| **Test from a video / Recorder JSON / spec + AC**       | `flow-to-test`             |
 | **A test is failing or flaky**                          | `analyze-failure`          |
 | **About to commit or open a PR**                        | `review-test`              |
 | Creating, naming or placing a `.spec.js`                | `automation-conventions`   |
@@ -29,13 +30,14 @@ The rules above are the hard edges. The depth lives in skills, so load the one t
 | Naming or formatting anything                           | `automation-code-style`    |
 | Waits, clicks, timing, flakiness                        | `automation-stabilization` |
 
-The first three are workflows. The rest are the conventions those workflows apply.
+The first four are workflows. The rest are the conventions those workflows apply.
 
 ## Slash commands
 
 |                                           |                                                    |
 | ----------------------------------------- | -------------------------------------------------- |
 | `/generate-test <scenario \| test case>`  | Write the spec, grounded in the live DOM, then run it |
+| `/generate-from-flow [--spec] [--video] [--recording]` | Flow document from a recording + spec comparison, then the test |
 | `/investigate-failure <spec \| error>`    | Classify and diagnose a failure                    |
 | `/test-review [path]`                     | Run the full gate over the diff                    |
 
@@ -84,8 +86,8 @@ CLAUDE.md                     This file: routes to rules and skills
 .claude/
   ├─ settings.json            Hooks and shared permissions (settings.local.json is yours, gitignored)
   ├─ rules/                   Hard rules: 4 always loaded (@imported above), support-layer.md loads only for support/**
-  ├─ skills/                  3 workflows + 4 convention references
-  ├─ commands/                /generate-test  /test-review  /investigate-failure
+  ├─ skills/                  4 workflows + 4 convention references
+  ├─ commands/                /generate-test  /generate-from-flow  /test-review  /investigate-failure
   └─ agents/                  test-generator · test-reviewer · failure-analyzer
 scripts/claude-hooks/         session-context · validate-edit · lint-before-commit · review-diff
 playwright.config.js          baseURL, testIdAttribute=data-test, retries 1, video/trace on failure
