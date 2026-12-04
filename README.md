@@ -80,6 +80,8 @@ A Playwright (JavaScript) test suite for the course's practice app, with its own
 cd toolshop-automation
 npm install && npx playwright install chromium && cp .env.example .env   # then set USER_PASSWORD in .env
 npx playwright test            # or: npx playwright test --grep @smoke
+npm run test:ui                # UI mode in your browser: open the URL it prints
+npm run test:ui:headed         # same, and Chrome opens so you can watch each run
 claude                         # then: /generate-test, /investigate-failure, /test-review
 ```
 
