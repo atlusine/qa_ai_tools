@@ -23,6 +23,14 @@
       "version": "0.1.0",
       "category": "testing",
       "keywords": ["qa", "bugs", "bug-report", "jira", "investigation"]
+    },
+    {
+      "name": "qa-automation",
+      "source": "./plugins/qa-automation",
+      "description": "Agent-driven mobile web testing with Playwright MCP on emulated iPhone and Android devices: pass/fail and coverage reports, with bug drafts for every failure.",
+      "version": "0.1.0",
+      "category": "testing",
+      "keywords": ["qa", "automation", "e2e", "mobile", "playwright"]
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "name": "qa-automation",
-  "version": "0.0.1",
-  "description": "Skills and agents for writing and maintaining automated tests. (Lessons 4–5 — not yet implemented.)",
+  "version": "0.1.0",
+  "description": "Agent-driven mobile web testing with Playwright MCP on emulated iPhone and Android devices: pass/fail and coverage reports, with bug drafts for every failure.",
   "author": {
     "name": "Lusine"
   },
-  "keywords": ["qa", "automation", "e2e"]
+  "keywords": ["qa", "automation", "e2e", "mobile", "playwright"]
 }
