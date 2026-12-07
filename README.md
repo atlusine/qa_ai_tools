@@ -85,6 +85,17 @@ npm run test:ui:headed         # same, and Chrome opens so you can watch each ru
 claude                         # then: /generate-test, /generate-from-flow, /investigate-failure, /test-review
 ```
 
+## Automated PR review
+
+Every pull request (opened, updated, reopened or marked ready for review) is reviewed by Claude through `.github/workflows/claude-pr-review.yml`. The workflow follows the agent definition in `.claude/agents/pr-reviewer.md`. For `toolshop-automation` changes it applies that folder's rules, runs `review-diff.sh` and ESLint, and then posts inline comments plus one summary comment with a verdict.
+
+One-time setup:
+
+1. Add the repository secret `ANTHROPIC_API_KEY` (Settings → Secrets and variables → Actions).
+2. Install the Claude GitHub App on the repo (`/install-github-app` in Claude Code, or https://github.com/apps/claude).
+
+Draft PRs and PRs from forks are skipped, because fork PRs can't read repository secrets. To run the same review locally before you open a PR, ask Claude to "use the pr-reviewer agent on this branch".
+
 ## Adding a plugin
 
 1. Create `plugins/<name>/.claude-plugin/plugin.json`.
