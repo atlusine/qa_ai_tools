@@ -8,6 +8,10 @@ A Claude Code plugin marketplace with QA workflow plugins.
 qa-ai-tools/
 ├── .claude-plugin/
 │   └── marketplace.json              # catalog of all plugins
+├── .claude/agents/pr-reviewer.md     # PR review agent (used by the workflow and locally)
+├── .github/workflows/
+│   ├── playwright.yml                # runs the E2E suite
+│   └── pr-review.yml                 # Claude reviews every PR automatically
 ├── plugins/
 │   ├── qa-test-design/               # Lesson 2
 │   │   ├── .claude-plugin/plugin.json
@@ -84,6 +88,17 @@ npm run test:ui                # UI mode in your browser: open the URL it prints
 npm run test:ui:headed         # same, and Chrome opens so you can watch each run
 claude                         # then: /generate-test, /generate-from-flow, /investigate-failure, /test-review
 ```
+
+## PR review agent
+
+Every pull request is reviewed automatically by Claude ([`.github/workflows/pr-review.yml`](.github/workflows/pr-review.yml)) when it is opened, reopened, marked ready for review, or gets new commits.
+
+1. The workflow runs the `toolshop-automation` grep gate (`scripts/claude-hooks/review-diff.sh`) against the PR's base branch.
+2. Claude acts as the [`pr-reviewer`](.claude/agents/pr-reviewer.md) agent: it reads the diff, applies the repo's rules, and posts inline comments on the changed lines plus one summary comment (**Blocking / Advisory / Pre-existing / Not verified**).
+
+It is read-only: it never pushes or approves. Draft PRs and PRs from forks are skipped.
+
+**One-time setup:** add a repository secret `ANTHROPIC_API_KEY` (Settings → Secrets and variables → Actions → New repository secret). Locally you can run the same review with the `pr-reviewer` agent from the repo root.
 
 ## Adding a plugin
 
