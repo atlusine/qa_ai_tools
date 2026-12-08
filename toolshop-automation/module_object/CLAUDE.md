@@ -4,13 +4,14 @@ One class per page or persistent region. Constructor takes `page`, stores `this.
 
 | Class          | Owns                                                   |
 | -------------- | ------------------------------------------------------ |
-| `Header`       | Nav bar: sign-in link, user menu, cart icon and badge  |
+| `Header`       | Nav bar: sign-in and contact links, user menu, cart icon and badge |
 | `CatalogPage`  | Home/catalog: search, sort, category filter, cards     |
 | `ProductPage`  | Product details: quantity, add to cart, unit price     |
 | `CartPage`     | `/checkout` step 1: rows, quantity, remove, total      |
 | `CheckoutSignInPage` | `/checkout` step 2: Sign in / Continue as Guest tabs, login form |
 | `LoginPage`    | `/auth/login` and landing on `/account`                |
 | `RegisterPage` | `/auth/register` validation                            |
+| `ContactPage`  | `/contact` guest form: fill, send, thank-you message |
 
 ## Method contract
 
