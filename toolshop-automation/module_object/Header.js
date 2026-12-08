@@ -11,6 +11,11 @@ export class Header {
     await PlaywrightMethods.assert_page_url_includes_text(this.page, "/auth/login");
   }
 
+  async open_contact_page() {
+    await PlaywrightMethods.click_on_element_when_visible(this.page, SELECTORS.navContact);
+    await PlaywrightMethods.assert_page_url_includes_text(this.page, "/contact");
+  }
+
   async open_cart() {
     const cartCall = PlaywrightMethods.capture_api_call(this.page, "GET", "/carts/*");
     await PlaywrightMethods.click_on_element_when_visible(this.page, SELECTORS.navCart);

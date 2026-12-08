@@ -7,6 +7,7 @@ export const SELECTORS = {
   navSignIn: by_test_id("nav-sign-in"),
   navMenu: by_test_id("nav-menu"),
   navCart: by_test_id("nav-cart"),
+  navContact: by_test_id("nav-contact"),
   cartQuantityBadge: by_test_id("cart-quantity"),
 
   searchQueryInput: by_test_id("search-query"),
@@ -60,6 +61,13 @@ export const SELECTORS = {
 
   registerSubmitButton: by_test_id("register-submit"),
   registerFieldError: by_test_id("%FIELD%-error"),
+
+  contactFirstNameInput: by_test_id("first-name"),
+  contactLastNameInput: by_test_id("last-name"),
+  contactEmailInput: by_test_id("email"),
+  contactSubjectSelect: by_test_id("subject"),
+  contactMessageTextarea: by_test_id("message"),
+  contactSubmitButton: by_test_id("contact-submit"),
 
   toastMessage: by_role("alert"),
 };

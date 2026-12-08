@@ -57,7 +57,7 @@ For test *design* (which cases to write), use the `qa-test-design` plugin's `man
 
 ```bash
 npm install && npx playwright install chromium && cp .env .env   # once, then set USER_PASSWORD in .env
-npx playwright test                                # everything (26 tests)
+npx playwright test                                # everything (28 tests)
 npx playwright test --grep @smoke                  # smoke suite only
 npx playwright test tests/regression/regression_test_guest_cart.spec.js
 npx playwright test -g "TC09"                      # one test by id
@@ -93,7 +93,7 @@ scripts/claude-hooks/         session-context · validate-edit · lint-before-co
 playwright.config.js          baseURL, testIdAttribute=data-test, retries 1, video/trace on failure
 tests/smoke/                  @smoke: login, search, add to cart        → own CLAUDE.md
 tests/regression/             @regression: catalog, auth, cart
-module_object/                Page classes: Header, CatalogPage, ProductPage, CartPage, LoginPage, RegisterPage  → own CLAUDE.md
+module_object/                Page classes: Header, CatalogPage, ProductPage, CartPage, LoginPage, RegisterPage, ContactPage  → own CLAUDE.md
 flows/                        Cross-page journeys (FlowShopping)
 support/
   ├─ PlaywrightMethods.js     The only file that talks to Playwright's locator API directly
@@ -133,6 +133,8 @@ support/
 | TC24 | regression | Checkout flow: adding 1 + 3 items updates the cart badge to 1, then 4 |
 | TC25 | regression | Checkout flow: cart lines (1 × $14.15, 3 × $48.41) and total $159.38 |
 | TC26 | regression | Checkout flow: Proceed to checkout opens the Sign-in step |
+| TC27 | regression | Contact: nav link opens the contact form with every field and Send |
+| TC28 | regression | Contact: valid guest message (POST /messages) shows the thank-you message |
 
 ---
 
