@@ -57,7 +57,7 @@ For test *design* (which cases to write), use the `qa-test-design` plugin's `man
 
 ```bash
 npm install && npx playwright install chromium && cp .env .env   # once, then set USER_PASSWORD in .env
-npx playwright test                                # everything (53 tests; 3 fixme are skipped until their bugs are fixed)
+npx playwright test                                # everything (55 tests; 5 fixme are skipped until their bugs are fixed)
 npx playwright test --grep-invert "@creates-data"   # skip tests that post a message or place an order
 npx playwright test --grep @smoke                  # smoke suite only
 npx playwright test tests/regression/regression_test_guest_cart.spec.js
@@ -161,6 +161,8 @@ support/
 | TC51 | regression | Payment: cash on delivery → "Payment was successful"                |
 | TC52 | regression `fixme` | Payment: switching method after a check should require a new check (bug [SCRUM-57](https://atlusine.atlassian.net/browse/SCRUM-57)) |
 | TC53 | regression `@creates-data` | Payment: Confirm → "Thanks for your order! Your invoice number is INV-…" (places a guest order) |
+| TC54 | regression `fixme` | Contact: first/last name of spaces should be required (bug [SCRUM-59](https://atlusine.atlassian.net/browse/SCRUM-59)) |
+| TC55 | regression `fixme` | Guest checkout: first/last name of spaces should be required (bug [SCRUM-58](https://atlusine.atlassian.net/browse/SCRUM-58)) |
 
 ---
 
@@ -174,7 +176,9 @@ support/
 
 **The payment button turns into Confirm.** After "Payment was successful" the same `finish` button places a real order. Click it once (`check_payment_once`), never twice.
 
-**`@creates-data` tests** (TC44, TC53) post a contact message or place a guest order on the shared site on every run. Known bugs are `test.fixme` with the Jira link above (TC43, TC45, TC52): switch back to `test` when the bug is fixed.
+**`@creates-data` tests** (TC44, TC53) post a contact message or place a guest order on the shared site on every run. Known bugs are `test.fixme` with the Jira link above (TC43, TC45, TC52, TC54, TC55): switch back to `test` when the bug is fixed.
+
+**A product can go out of stock.** On 2026-12-09 Combination Pliers became `in_stock: false`, so Add to cart is disabled and every test that buys it times out (TC22–TC26 still use it). The payment tests buy Bolt Cutters; check `GET /products/search?q=<name>` → `in_stock` first.
 
 **Locking a shared account breaks the class.** Negative login tests use `users.unregistered_user`, never a real demo account.
 

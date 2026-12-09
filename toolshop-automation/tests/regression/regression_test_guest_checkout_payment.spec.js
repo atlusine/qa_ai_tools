@@ -20,9 +20,10 @@ test.describe("Guest checkout to payment", { tag: "@regression" }, () => {
   let expiredCreditCard;
   let giftCard;
   let invalidGiftCard;
+  let spacesOnlyName;
 
   test.beforeAll("Test data preparation", () => {
-    product = productDetails.combinationPliers;
+    product = productDetails.boltCutters;
     guest = { email: "demo.student@example.com", firstName: "Demo", lastName: "Student" };
     invalidEmail = "abc";
     address = { country: "DE", postalCode: "10115", houseNumber: "42", street: "Demo Street", city: "Berlin", state: "Berlin" };
@@ -36,6 +37,7 @@ test.describe("Guest checkout to payment", { tag: "@regression" }, () => {
     expiredCreditCard = { ...creditCard, expirationDate: "01/2020" };
     giftCard = { number: "ABCD1234EFGH5678", code: "A1B2" };
     invalidGiftCard = { number: "ab", code: "ab" };
+    spacesOnlyName = "  ";
   });
 
   test("TC31 Continue as guest with empty fields and verify the required errors", async ({ page }) => {
@@ -213,5 +215,16 @@ test.describe("Guest checkout to payment", { tag: "@regression" }, () => {
     await checkoutPaymentPage.check_payment_once();
     await checkoutPaymentPage.confirm_order();
     await checkoutPaymentPage.assert_order_confirmed_with_invoice_number();
+  });
+
+  // Spaces-only guest name is accepted — https://atlusine.atlassian.net/browse/SCRUM-58
+  test.fixme("TC55 Continue as guest with names made of spaces and verify they are required", async ({ page }) => {
+    const flowCheckout = new FlowCheckout(page);
+    const checkoutSignInPage = new CheckoutSignInPage(page);
+
+    await flowCheckout.open_guest_checkout(product);
+    await checkoutSignInPage.fill_guest_details({ ...guest, firstName: spacesOnlyName, lastName: spacesOnlyName });
+    await checkoutSignInPage.click_continue_as_guest();
+    await checkoutSignInPage.assert_name_required_errors();
   });
 });

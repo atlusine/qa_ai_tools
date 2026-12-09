@@ -43,6 +43,11 @@ export class CheckoutSignInPage {
   async assert_required_field_errors() {
     const errors = validationMessages.guestCheckout;
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.checkoutGuestFieldError, errors.emailRequired, { FIELD: "email" });
+    await this.assert_name_required_errors();
+  }
+
+  async assert_name_required_errors() {
+    const errors = validationMessages.guestCheckout;
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.checkoutGuestFieldError, errors.firstNameRequired, { FIELD: "first-name" });
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.checkoutGuestFieldError, errors.lastNameRequired, { FIELD: "last-name" });
   }

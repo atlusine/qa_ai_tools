@@ -20,6 +20,11 @@ export class ContactPage {
     await PlaywrightMethods.type_text_into_element_when_visible(this.page, SELECTORS.contactMessageInput, contactMessage.message);
   }
 
+  async type_name(firstName, lastName) {
+    await PlaywrightMethods.type_text_into_element_when_visible(this.page, SELECTORS.contactFirstNameInput, firstName);
+    await PlaywrightMethods.type_text_into_element_when_visible(this.page, SELECTORS.contactLastNameInput, lastName);
+  }
+
   async type_email(email) {
     await PlaywrightMethods.type_text_into_element_when_visible(this.page, SELECTORS.contactEmailInput, email);
   }
@@ -61,10 +66,15 @@ export class ContactPage {
     await PlaywrightMethods.assert_element_hidden(this.page, SELECTORS.contactFieldError, { FIELD: "message" });
   }
 
-  async assert_required_field_errors() {
+  async assert_name_required_errors() {
     const errors = validationMessages.contact;
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.contactFieldError, errors.firstNameRequired, { FIELD: "first-name" });
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.contactFieldError, errors.lastNameRequired, { FIELD: "last-name" });
+  }
+
+  async assert_required_field_errors() {
+    const errors = validationMessages.contact;
+    await this.assert_name_required_errors();
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.contactFieldError, errors.emailRequired, { FIELD: "email" });
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.contactFieldError, errors.subjectRequired, { FIELD: "subject" });
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.contactFieldError, errors.messageRequired, { FIELD: "message" });

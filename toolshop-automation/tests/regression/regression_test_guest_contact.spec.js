@@ -11,6 +11,7 @@ test.describe("Guest contact form", { tag: "@regression" }, () => {
   let emailWithoutDomainEnding;
   let messageOneBelowMinimum;
   let messageAtMinimum;
+  let spacesOnlyName;
 
   test.beforeAll("Test data preparation", () => {
     invalidEmail = "abc";
@@ -26,6 +27,7 @@ test.describe("Guest contact form", { tag: "@regression" }, () => {
     emailWithoutDomainEnding = "1@3";
     messageOneBelowMinimum = "a".repeat(49);
     messageAtMinimum = "a".repeat(50);
+    spacesOnlyName = "  ";
   });
 
   test("TC27 Send an empty contact form and verify every required-field error", async ({ page }) => {
@@ -111,5 +113,15 @@ test.describe("Guest contact form", { tag: "@regression" }, () => {
     await contactPage.attach_file(attachments.emptyTxt);
     await contactPage.send_message();
     await contactPage.assert_message_sent();
+  });
+
+  // Spaces-only name passes validation — https://atlusine.atlassian.net/browse/SCRUM-59
+  test.fixme("TC54 Send a name made of spaces and verify the name-required errors", async ({ page }) => {
+    const contactPage = new ContactPage(page);
+
+    await contactPage.open_contact_page();
+    await contactPage.type_name(spacesOnlyName, spacesOnlyName);
+    await contactPage.click_send();
+    await contactPage.assert_name_required_errors();
   });
 });
