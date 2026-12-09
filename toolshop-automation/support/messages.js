@@ -19,6 +19,15 @@ export const alertMessages = {
   catalog: {
     outOfStock: "Out of stock",
   },
+  checkout: {
+    continuingAsGuest: (guest) => `Continuing as guest: ${guest.firstName} ${guest.lastName} (${guest.email})`,
+    paymentSuccessful: "Payment was successful",
+    orderConfirmed: /^Thanks for your order! Your invoice number is INV-\d+\./,
+    checkPaymentButton: "Check payment",
+  },
+  contact: {
+    messageSent: "Thanks for your message! We will contact you shortly.",
+  },
 };
 
 export const validationMessages = {
@@ -27,6 +36,35 @@ export const validationMessages = {
     lastNameRequired: "Last name is required",
     emailRequired: "Email is required",
     passwordRequired: "Password is required",
+  },
+  contact: {
+    firstNameRequired: "First name is required",
+    lastNameRequired: "Last name is required",
+    emailRequired: "Email is required",
+    subjectRequired: "Subject is required",
+    messageRequired: "Message is required",
+    emailInvalid: "Email format is invalid",
+    messageTooShort: "Message must be minimal 50 characters",
+    messageTooLong: "The message field must not be greater than 250 characters.",
+    attachmentNotTxt: "File should have a txt extension.",
+    attachmentNotEmpty: "File should be empty.",
+  },
+  guestCheckout: {
+    emailRequired: "Email is required",
+    firstNameRequired: "First name is required",
+    lastNameRequired: "Last name is required",
+    emailInvalid: "Email format is invalid",
+  },
+  payment: {
+    accountNumberNotNumeric: "Account number must be numeric.",
+    cardNumberInvalid: "Invalid card number format.",
+    expirationDateInvalid: "Invalid date format. Use MM/YYYY.",
+    cvvInvalid: "CVV must be 3 or 4 digits.",
+    expirationDateInPast: "Expiration date must be in the future.",
+    bankNameInvalid: "Bank name can only contain letters and spaces.",
+    accountNameInvalid: "Account name can contain letters, numbers, spaces, periods, apostrophes, and hyphens.",
+    giftCardNumberInvalid: "Please enter a valid gift card number: exactly 16 letters and/or digits.",
+    giftCardCodeInvalid: "Please enter a valid validation code: exactly 4 letters and/or digits.",
   },
 };
 
