@@ -57,6 +57,20 @@ What to record from each frame:
 | Counter or badge change (cart 1 → 4) | an assertion |
 | URL bar change | a page or route assertion |
 | A result the app shouldn't produce (lockout, 500, wrong total) | a finding: flag it, don't encode it as expected |
+| Cursor resting on names or prices, **nothing highlighted** | the user is checking them: an assertion of the property (order, range), marked "not selected" |
+| A slider handle at a new value | the step's value (the JSON only says "click ngx-slider"; the video gives the number) |
+
+### When nothing is highlighted
+
+Some recordings (the sorting + price range flow, `example-sorting-price-range-flow.md`) have no selection at all. The user changes a control, then moves the cursor over the result. Then:
+
+1. Take `--at` frames right **after** each control change: they show the new handle value, the dropdown text and the first cards.
+2. The assertion is the property the user is checking (sorted A→Z, every price inside the range), not the exact product list. The catalog is shared and changes.
+3. Note the first products and prices seen in the doc as *observed on <date>*, for whoever debugs it later.
+
+### Drags in the JSON
+
+A drag is recorded as a `click` on the handle (`aria/ngx-slider`, `aria/ngx-slider-max`), often followed by a `NOISE` click on a container (`app-overview > div`, `app-root`) where the mouse was released. Treat the pair as **one** step: set the handle to the value the video shows after it. If the video shows intermediate values (100 → 131 → 99), only the final value is the step.
 
 ## Step 3: decide the test boundaries
 

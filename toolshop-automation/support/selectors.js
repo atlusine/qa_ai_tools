@@ -16,6 +16,9 @@ export const SELECTORS = {
   searchResetButton: by_test_id("search-reset"),
   sortSelect: by_test_id("sort"),
   categoryCheckbox: by_role("checkbox", "%CATEGORY%"),
+  priceRangeMinimumHandle: by_role("slider", "ngx-slider"),
+  priceRangeMaximumHandle: by_role("slider", "ngx-slider-max"),
+  priceRangeValueLabel: by_css_without_test_id(".ngx-slider-model-%BOUND%"),
 
   productCardName: by_test_id("product-name"),
   productCardPrice: by_test_id("product-price"),

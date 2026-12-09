@@ -21,5 +21,8 @@ Non-negotiables:
 4. **Never replay harm.** Wrong-password logins or changes to shared demo accounts go in *Recorded but not automated*, with the reason.
 5. **Re-ground in the live app.** Recorded ids, URLs and values can be stale; every selector and string comes from the current DOM.
 6. **All project rules, hooks and permissions apply.** Fix what `validate-edit` reports right away; finish with `bash scripts/claude-hooks/review-diff.sh`.
+7. **Same shape as the checkout flow.** Use `tests/regression/regression_test_guest_checkout.spec.js` and `flows/FlowShopping.js` as the template. Show the user the planned split (TC ids, part, setup) **before** writing code, and ask before adding a new `flows/` class or layer.
+8. **Read the IMPORTANT lessons in the `flow-to-test` skill** (sliders, the pager bug, videos with no selection, sort assertions, tooling traps) before grounding.
+9. **Report where everything is**: the spec path, how to run it, and for each test the `assert_*` methods it calls (file:line). Specs contain no `expect`, so the user won't find the assertions there.
 
 If something is blocked (unreadable video, unreachable app, missing `data-test`, behavior that looks like a product bug), finish everything else and state plainly what is blocked.

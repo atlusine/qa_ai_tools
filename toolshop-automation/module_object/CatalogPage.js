@@ -6,8 +6,18 @@ import { PlaywrightMethods } from "../support/PlaywrightMethods";
 export class CatalogPage {
   sortValues = {
     nameAToZ: "name,asc",
+    nameZToA: "name,desc",
     priceLowToHigh: "price,asc",
     priceHighToLow: "price,desc",
+  };
+
+  priceRangeKeyboard = {
+    arrowStepLimit: 10,
+  };
+
+  priceRangeValueBounds = {
+    minimum: "value",
+    maximum: "high",
   };
 
   productList = null;
@@ -85,6 +95,10 @@ export class CatalogPage {
     await this.select_sort_option(this.sortValues.nameAToZ);
   }
 
+  async sort_products_by_name_z_to_a() {
+    await this.select_sort_option(this.sortValues.nameZToA);
+  }
+
   async sort_products_by_price_low_to_high() {
     await this.select_sort_option(this.sortValues.priceLowToHigh);
   }
@@ -97,6 +111,44 @@ export class CatalogPage {
     const productsCall = PlaywrightMethods.capture_api_call(this.page, "QUERY", "/products");
     await PlaywrightMethods.check_checkbox(this.page, SELECTORS.categoryCheckbox, { CATEGORY: category });
     await this.wait_for_listed_products(productsCall);
+  }
+
+  async get_price_range_handle_attribute(handle, attribute) {
+    return Number(await PlaywrightMethods.get_element_attribute(this.page, handle, attribute));
+  }
+
+  async choose_price_range_key(handle, current, target) {
+    const distance = target - current;
+    if (target === (await this.get_price_range_handle_attribute(handle, "aria-valuemin"))) return "Home";
+    if (target === (await this.get_price_range_handle_attribute(handle, "aria-valuemax"))) return "End";
+    if (Math.abs(distance) > this.priceRangeKeyboard.arrowStepLimit) return distance > 0 ? "PageUp" : "PageDown";
+    return distance > 0 ? "ArrowRight" : "ArrowLeft";
+  }
+
+  async move_price_range_handle(handle, target) {
+    let current = await this.get_price_range_handle_attribute(handle, "aria-valuenow");
+    while (current !== target) {
+      const key = await this.choose_price_range_key(handle, current, target);
+      const productsCall = PlaywrightMethods.capture_api_call(this.page, "QUERY", "/products");
+      await PlaywrightMethods.press_key_on_element(this.page, handle, key);
+      await this.wait_for_listed_products(productsCall);
+      const next = await this.get_price_range_handle_attribute(handle, "aria-valuenow");
+      expect(next, `the price range handle should move from ${current} towards ${target}`).not.toBe(current);
+      current = next;
+    }
+  }
+
+  async set_price_range_minimum(value) {
+    await this.move_price_range_handle(SELECTORS.priceRangeMinimumHandle, value);
+  }
+
+  async set_price_range_maximum(value) {
+    await this.move_price_range_handle(SELECTORS.priceRangeMaximumHandle, value);
+  }
+
+  async set_price_range(range) {
+    await this.set_price_range_minimum(range.minimum);
+    await this.set_price_range_maximum(range.maximum);
   }
 
   async open_next_page() {
@@ -205,6 +257,63 @@ export class CatalogPage {
     expect(products.length, "at least one product should be listed").toBeGreaterThan(0);
     const outOfOrder = this.find_first_out_of_order_pair(products, (first, second) => first.price - second.price);
     expect(outOfOrder, "product prices should never go down across all pages").toBeUndefined();
+  }
+
+  async assert_price_range_values(range) {
+    await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.priceRangeValueLabel, String(range.minimum), {
+      BOUND: this.priceRangeValueBounds.minimum,
+    });
+    await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.priceRangeValueLabel, String(range.maximum), {
+      BOUND: this.priceRangeValueBounds.maximum,
+    });
+    await PlaywrightMethods.assert_element_has_attribute(this.page, SELECTORS.priceRangeMinimumHandle, "aria-valuenow", range.minimum);
+    await PlaywrightMethods.assert_element_has_attribute(this.page, SELECTORS.priceRangeMaximumHandle, "aria-valuenow", range.maximum);
+  }
+
+  async assert_price_range_slider(scale, range) {
+    for (const handle of [SELECTORS.priceRangeMinimumHandle, SELECTORS.priceRangeMaximumHandle]) {
+      await PlaywrightMethods.assert_element_has_attribute(this.page, handle, "aria-valuemin", scale.minimum);
+      await PlaywrightMethods.assert_element_has_attribute(this.page, handle, "aria-valuemax", scale.maximum);
+    }
+    await this.assert_price_range_values(range);
+  }
+
+  async assert_price_range_applied(products, range) {
+    await this.assert_price_range_values(range);
+    expect(products.length, "at least one product should be listed").toBeGreaterThan(0);
+    const outsideRange = products.filter((product) => product.price < range.minimum || product.price > range.maximum);
+    expect(outsideRange, `every product should cost between $${range.minimum} and $${range.maximum}`).toEqual([]);
+  }
+
+  async assert_some_product_priced_above(products, price) {
+    const above = products.filter((product) => product.price > price);
+    expect(above.length, `at least one product above $${price} should be listed`).toBeGreaterThan(0);
+  }
+
+  async assert_some_product_priced_below(products, price) {
+    const below = products.filter((product) => product.price < price);
+    expect(below.length, `at least one product below $${price} should be listed`).toBeGreaterThan(0);
+  }
+
+  async assert_name_a_to_z_sort_applied(products) {
+    await PlaywrightMethods.assert_element_has_value(this.page, SELECTORS.sortSelect, this.sortValues.nameAToZ);
+    await this.assert_product_names_sorted_a_to_z(products);
+  }
+
+  async assert_name_z_to_a_sort_applied(products) {
+    await PlaywrightMethods.assert_element_has_value(this.page, SELECTORS.sortSelect, this.sortValues.nameZToA);
+    expect(products.length, "at least one product should be listed").toBeGreaterThan(0);
+    const outOfOrder = this.find_first_out_of_order_pair(products, (first, second) => this.compare_names(second.name, first.name));
+    expect(outOfOrder, "product names should be in Z to A order across all pages").toBeUndefined();
+  }
+
+  async assert_price_high_to_low_sort_applied(products) {
+    await PlaywrightMethods.assert_element_has_value(this.page, SELECTORS.sortSelect, this.sortValues.priceHighToLow);
+    expect(products.length, "at least one product should be listed").toBeGreaterThan(0);
+    const highestPrice = Math.max(...products.map((product) => product.price));
+    expect(products[0].price, `the first product (${products[0].name}) should have the highest price, $${highestPrice}`).toBe(highestPrice);
+    const outOfOrder = this.find_first_out_of_order_pair(products, (first, second) => second.price - first.price);
+    expect(outOfOrder, "product prices should never go up across all pages").toBeUndefined();
   }
 
   async assert_every_product_in_categories(products, categories) {
