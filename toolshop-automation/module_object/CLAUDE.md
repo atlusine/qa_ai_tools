@@ -8,7 +8,10 @@ One class per page or persistent region. Constructor takes `page`, stores `this.
 | `CatalogPage`  | Home/catalog: search, sort, category filter, cards     |
 | `ProductPage`  | Product details: quantity, add to cart, unit price     |
 | `CartPage`     | `/checkout` step 1: rows, quantity, remove, total      |
-| `CheckoutSignInPage` | `/checkout` step 2: Sign in / Continue as Guest tabs, login form |
+| `CheckoutSignInPage` | `/checkout` step 2: Sign in / Continue as Guest tabs, login form, guest details |
+| `CheckoutBillingPage` | `/checkout` step 3: billing address, postcode lookup |
+| `CheckoutPaymentPage` | `/checkout` step 4: payment method fields, Check payment (never Confirm) |
+| `ContactPage` | `/contact` form validation |
 | `LoginPage`    | `/auth/login` and landing on `/account`                |
 | `RegisterPage` | `/auth/register` validation                            |
 

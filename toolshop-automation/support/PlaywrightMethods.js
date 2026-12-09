@@ -57,6 +57,36 @@ export class PlaywrightMethods {
     return response;
   }
 
+  static async wait_api_call_and_assert_status(apiCall, status) {
+    const response = await apiCall;
+    expect(response.status(), `${response.request().method()} ${response.url()}`).toBe(status);
+    return response;
+  }
+
+  static async assert_element_enabled(scope, selector, params) {
+    await expect(this.get_element(scope, selector, params)).toBeEnabled();
+  }
+
+  static async assert_element_disabled(scope, selector, params) {
+    await expect(this.get_element(scope, selector, params)).toBeDisabled();
+  }
+
+  static async assert_element_not_empty(scope, selector, params) {
+    await expect(this.get_element(scope, selector, params)).not.toHaveValue("");
+  }
+
+  static async upload_file(scope, selector, filePath, params) {
+    await this.get_element(scope, selector, params).setInputFiles(filePath);
+  }
+
+  static async assert_element_hidden(scope, selector, params) {
+    await expect(this.get_element(scope, selector, params)).toBeHidden();
+  }
+
+  static async assert_text_matches_visible(scope, pattern) {
+    await expect(scope.getByText(pattern).first()).toBeVisible();
+  }
+
   static async click_on_element_when_visible(scope, selector, params) {
     const element = this.get_element(scope, selector, params);
     await expect(element).toBeVisible();

@@ -57,7 +57,8 @@ For test *design* (which cases to write), use the `qa-test-design` plugin's `man
 
 ```bash
 npm install && npx playwright install chromium && cp .env .env   # once, then set USER_PASSWORD in .env
-npx playwright test                                # everything (26 tests)
+npx playwright test                                # everything (53 tests; 3 fixme are skipped until their bugs are fixed)
+npx playwright test --grep-invert "@creates-data"   # skip tests that post a message or place an order
 npx playwright test --grep @smoke                  # smoke suite only
 npx playwright test tests/regression/regression_test_guest_cart.spec.js
 npx playwright test -g "TC09"                      # one test by id
@@ -93,8 +94,8 @@ scripts/claude-hooks/         session-context · validate-edit · lint-before-co
 playwright.config.js          baseURL, testIdAttribute=data-test, retries 1, video/trace on failure
 tests/smoke/                  @smoke: login, search, add to cart        → own CLAUDE.md
 tests/regression/             @regression: catalog, auth, cart
-module_object/                Page classes: Header, CatalogPage, ProductPage, CartPage, LoginPage, RegisterPage  → own CLAUDE.md
-flows/                        Cross-page journeys (FlowShopping)
+module_object/                Page classes: Header, CatalogPage, ProductPage, CartPage, Checkout*Page, ContactPage, LoginPage, RegisterPage  → own CLAUDE.md
+flows/                        Cross-page journeys (FlowShopping, FlowCheckout)
 support/
   ├─ PlaywrightMethods.js     The only file that talks to Playwright's locator API directly
   ├─ selectors.js             Every selector (SELECTORS)
@@ -133,6 +134,33 @@ support/
 | TC24 | regression | Checkout flow: adding 1 + 3 items updates the cart badge to 1, then 4 |
 | TC25 | regression | Checkout flow: cart lines (1 × $14.15, 3 × $48.41) and total $159.38 |
 | TC26 | regression | Checkout flow: Proceed to checkout opens the Sign-in step |
+| TC27 | regression | Contact (guest): empty Send shows the 5 required-field errors        |
+| TC28 | regression | Contact: invalid email shows "Email format is invalid"               |
+| TC29 | regression | Contact: short message shows "Message must be minimal 50 characters" |
+| TC30 | regression | Contact: 251-character message → POST /messages 422 + "must not be greater than 250 characters" |
+| TC31 | regression | Guest checkout: empty Continue as Guest shows 3 required errors     |
+| TC32 | regression | Guest checkout: invalid guest email shows "Email format is invalid" |
+| TC33 | regression | Guest checkout: "Continuing as guest: <name> (<email>)" confirmed   |
+| TC34 | regression | Guest checkout: postcode lookup fills street/city/state, Proceed enabled |
+| TC35 | regression | Payment: text bank account number shows "Account number must be numeric." |
+| TC36 | regression | Payment: bank transfer → "Payment was successful" (never Confirm)   |
+| TC37 | regression | Payment: invalid card shows card, date and CVV format errors        |
+| TC38 | regression | Payment: credit card → "Payment was successful" (never Confirm)     |
+| TC39 | regression | Payment: Buy Now Pay Later, 3 installments → "Payment was successful" |
+| TC40 | regression | Contact: non-txt attachment shows "File should have a txt extension." |
+| TC41 | regression | Contact: non-empty txt attachment shows "File should be empty."     |
+| TC42 | regression | Contact: message boundary 49 chars → error, 50 chars → no error     |
+| TC43 | regression `fixme` | Contact: email `1@3` should be rejected (bug [SCRUM-56](https://atlusine.atlassian.net/browse/SCRUM-56)) |
+| TC44 | regression `@creates-data` | Contact: valid message + empty txt → "Thanks for your message!" (posts a message) |
+| TC45 | regression `fixme` | Guest checkout: email `1@3` should be rejected (bug [SCRUM-55](https://atlusine.atlassian.net/browse/SCRUM-55)) |
+| TC46 | regression | Payment: symbols in bank/account name show both format errors      |
+| TC47 | regression | Payment: expired card date shows "Expiration date must be in the future." |
+| TC48 | regression | Payment: Buy Now Pay Later without installments keeps Check payment disabled |
+| TC49 | regression | Payment: invalid gift card shows number and code errors             |
+| TC50 | regression | Payment: gift card → "Payment was successful"                       |
+| TC51 | regression | Payment: cash on delivery → "Payment was successful"                |
+| TC52 | regression `fixme` | Payment: switching method after a check should require a new check (bug [SCRUM-57](https://atlusine.atlassian.net/browse/SCRUM-57)) |
+| TC53 | regression `@creates-data` | Payment: Confirm → "Thanks for your order! Your invoice number is INV-…" (places a guest order) |
 
 ---
 
@@ -143,6 +171,10 @@ support/
 **A one-shot read after an action returns the old value.** `get_element_price` right after a quantity change read `$14.15` instead of `$42.45`. Use `assert_element_has_text` or `expect.poll`.
 
 **`getByTestId("product-name")` matches 9 elements.** On the catalog, card-level test ids repeat. Asserting on the whole list throws a strict-mode violation; use `.first()`, or scope to a card or row.
+
+**The payment button turns into Confirm.** After "Payment was successful" the same `finish` button places a real order. Click it once (`check_payment_once`), never twice.
+
+**`@creates-data` tests** (TC44, TC53) post a contact message or place a guest order on the shared site on every run. Known bugs are `test.fixme` with the Jira link above (TC43, TC45, TC52): switch back to `test` when the bug is fixed.
 
 **Locking a shared account breaks the class.** Negative login tests use `users.unregistered_user`, never a real demo account.
 
