@@ -48,6 +48,7 @@ The first four are workflows. The rest are the conventions those workflows apply
 | `test-generator`   | Scenario → implemented, passing spec                  |
 | `test-reviewer`    | Diff → ranked findings (read-only)                    |
 | `failure-analyzer` | Failure → classification and proposed fix (read-only) |
+| `pipeline-analyzer` | Failed GitHub Actions run URL → branch/diff impact, product bug vs automation vs infra, stable vs flaky (read-only) |
 
 For test *design* (which cases to write), use the `qa-test-design` plugin's `manual-test-cases` skill from this repo's marketplace first, then implement the result with `test-generator`.
 
@@ -88,7 +89,7 @@ CLAUDE.md                     This file: routes to rules and skills
   ├─ rules/                   Hard rules: 4 always loaded (@imported above), support-layer.md loads only for support/**
   ├─ skills/                  4 workflows + 4 convention references
   ├─ commands/                /generate-test  /generate-from-flow  /test-review  /investigate-failure
-  └─ agents/                  test-generator · test-reviewer · failure-analyzer
+  └─ agents/                  test-generator · test-reviewer · failure-analyzer · pipeline-analyzer
 scripts/claude-hooks/         session-context · validate-edit · lint-before-commit · review-diff
 playwright.config.js          baseURL, testIdAttribute=data-test, retries 1, video/trace on failure
 tests/smoke/                  @smoke: login, search, add to cart        → own CLAUDE.md
