@@ -75,6 +75,18 @@ export class PlaywrightMethods {
     await element.selectOption(value);
   }
 
+  static async press_key_on_element(scope, selector, key, params) {
+    const element = this.get_element(scope, selector, params);
+    await expect(element).toBeVisible();
+    await element.press(key);
+  }
+
+  static async get_element_attribute(scope, selector, attribute, params) {
+    const element = this.get_element(scope, selector, params);
+    await expect(element).toBeVisible();
+    return element.getAttribute(attribute);
+  }
+
   static async check_checkbox(scope, selector, params) {
     const element = this.get_element(scope, selector, params);
     await element.check();
@@ -127,6 +139,10 @@ export class PlaywrightMethods {
 
   static async assert_element_has_value(scope, selector, value, params) {
     await expect(this.get_element(scope, selector, params)).toHaveValue(String(value));
+  }
+
+  static async assert_element_has_attribute(scope, selector, attribute, value, params) {
+    await expect(this.get_element(scope, selector, params)).toHaveAttribute(attribute, String(value));
   }
 
   static async assert_text_visible(scope, text) {

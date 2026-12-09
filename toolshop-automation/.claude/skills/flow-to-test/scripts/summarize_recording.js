@@ -67,6 +67,7 @@ function classify(step, info) {
   if (testId && TEXT_TEST_ID.test(testId)) return ["SELECT-TEXT", `${info.target}${info.text ? ` "${info.text}"` : ""}`];
   if (testId && INPUT_TEST_ID.test(testId)) return ["FOCUS", `${info.target} (click into a field; the value is in the next INPUT)`];
   if (testId && ACTION_TEST_ID.test(testId)) return [`ACTION${times}`, info.target];
+  if (/slider/i.test(`${info.aria || ""} ${info.css || ""}`)) return ["DRAG", `${info.aria ? `aria "${info.aria.trim()}"` : info.target}: slider handle; the value is in the video after this step (a NOISE click right after is where the drag ended)`];
   if (controlRole) return [`ACTION${times}`, `aria ${info.aria}`];
   if (info.aria) return ["SELECT-TEXT", `aria "${info.aria.trim()}"${info.css ? ` (${info.css})` : ""}`];
   if (info.css && CONTAINER.test(info.css)) return ["NOISE", `${info.css} (click on empty area: select/deselect, check the video)`];
@@ -107,6 +108,7 @@ rows.forEach((row, i) => {
 console.log("\nKinds: NAVIGATE / NAVIGATE-BY-CARD = how the user moves; ACTION = a step; INPUT = typed value;");
 console.log("FOCUS = click into a field; SELECT-TEXT = selected text, becomes an assertion; IMAGE = assert the image loaded, do not click;");
 console.log("NOISE = click on empty space (selecting or deselecting text): confirm what was selected in the video;");
+console.log("DRAG = slider handle moved: read the new value in the video, replay it with the keyboard;");
 console.log("CHECK-VIDEO = unclear, decide from the video.");
 if (warnings.length) {
   console.log("\n## Warnings\n");
