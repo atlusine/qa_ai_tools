@@ -176,7 +176,7 @@ support/
 
 **The payment button turns into Confirm.** After "Payment was successful" the same `finish` button places a real order. Click it once (`check_payment_once`), never twice.
 
-**`@creates-data` tests** (TC44, TC53) post a contact message or place a guest order on the shared site on every run. Known bugs are `test.fixme` with the Jira link above (TC43, TC45, TC52, TC54, TC55): switch back to `test` when the bug is fixed.
+**`@creates-data` tests** (TC44, TC53) post a contact message or place a guest order on the shared site on every run. CI skips them (`--grep-invert "@creates-data"` in `.github/workflows/playwright.yml`). Known bugs are `test.fixme` with the Jira link above (TC43, TC45, TC52, TC54, TC55): switch back to `test` when the bug is fixed.
 
 **A product can go out of stock.** On 2026-12-09 Combination Pliers became `in_stock: false`, so Add to cart is disabled and every test that buys it times out (TC22–TC26 still use it). The payment tests buy Bolt Cutters; check `GET /products/search?q=<name>` → `in_stock` first.
 

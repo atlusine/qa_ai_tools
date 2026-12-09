@@ -189,7 +189,7 @@ test.describe("Guest checkout to payment", { tag: "@regression" }, () => {
     const checkoutPaymentPage = new CheckoutPaymentPage(page);
 
     await flowCheckout.open_payment_as_guest(product, guest, address);
-    await checkoutPaymentPage.choose_payment_method("cash-on-delivery");
+    await checkoutPaymentPage.choose_cash_on_delivery();
     await checkoutPaymentPage.check_payment_once();
     await checkoutPaymentPage.assert_payment_successful();
   });

@@ -11,6 +11,10 @@ export class CheckoutPaymentPage {
     await PlaywrightMethods.select_option_by_value(this.page, SELECTORS.paymentMethodSelect, method);
   }
 
+  async choose_cash_on_delivery() {
+    await this.choose_payment_method("cash-on-delivery");
+  }
+
   async fill_bank_transfer(bankTransfer) {
     await this.choose_payment_method("bank-transfer");
     await PlaywrightMethods.type_text_into_element_when_visible(this.page, SELECTORS.paymentBankNameInput, bankTransfer.bankName);
