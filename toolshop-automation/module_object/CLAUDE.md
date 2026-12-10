@@ -6,6 +6,7 @@ One class per page or persistent region. Constructor takes `page`, stores `this.
 | -------------- | ------------------------------------------------------ |
 | `Header`       | Nav bar: sign-in link, user menu, cart icon and badge  |
 | `CatalogPage`  | Home/catalog: search, sort, category filter, cards     |
+| `CategoryPage` | with-bugs site: Categories menu, category pages, sub-category/brand filters, pagination, Rentals |
 | `ProductPage`  | Product details: quantity, add to cart, unit price     |
 | `CartPage`     | `/checkout` step 1: rows, quantity, remove, total      |
 | `CheckoutSignInPage` | `/checkout` step 2: Sign in / Continue as Guest tabs, login form |

@@ -8,6 +8,15 @@ export const SELECTORS = {
   navMenu: by_test_id("nav-menu"),
   navCart: by_test_id("nav-cart"),
   cartQuantityBadge: by_test_id("cart-quantity"),
+  navCategoriesToggle: by_test_id("nav-categories"),
+  navCategoriesMenuLink: by_css_without_test_id('[data-test="nav-categories"] ~ ul.dropdown-menu a.dropdown-item'),
+
+  categoryFilterLabel: by_css_without_test_id('label:has(input[name="category_id"])'),
+  brandFilterLabel: by_css_without_test_id('label:has(input[name="brand_id"])'),
+  filterLabelImage: by_role("img"),
+  categoryPaginationNextLink: by_css_without_test_id('nav[aria-label="Pagination"] li.pagination-next a'),
+  rentalCardTitle: by_role("heading", "%PRODUCT_NAME%"),
+  notFoundHeading: by_role("heading", "%TEXT%"),
 
   searchQueryInput: by_test_id("search-query"),
   searchSubmitButton: by_test_id("search-submit"),

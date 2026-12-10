@@ -78,6 +78,14 @@ npm run lint                                       # ESLint (also runs automatic
 BASE_URL=http://localhost:4200 API_URL=http://localhost:8091 npx playwright test
 ```
 
+Specs tagged **`@with-bugs`** (SCRUM-999 categories) target the bug-hunting copy of the app. `playwright.config.js` excludes them from the default run, and runs **only** them when `BASE_URL` contains `with-bugs`:
+
+```bash
+BASE_URL=https://with-bugs.practicesoftwaretesting.com API_URL=https://api-with-bugs.practicesoftwaretesting.com npx playwright test
+```
+
+PowerShell: `$env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="https://api-with-bugs.practicesoftwaretesting.com"; npx playwright test`. That site uses hash routes (`/#/category/hand-tools`) and `GET /products` (not `QUERY`), so it has its own page object, `CategoryPage`.
+
 ---
 
 ## Repo map
@@ -94,7 +102,7 @@ scripts/claude-hooks/         session-context · validate-edit · lint-before-co
 playwright.config.js          baseURL, testIdAttribute=data-test, retries 1, video/trace on failure
 tests/smoke/                  @smoke: login, search, add to cart        → own CLAUDE.md
 tests/regression/             @regression: catalog, auth, cart
-module_object/                Page classes: Header, CatalogPage, ProductPage, CartPage, LoginPage, RegisterPage  → own CLAUDE.md
+module_object/                Page classes: Header, CatalogPage, CategoryPage, ProductPage, CartPage, LoginPage, RegisterPage  → own CLAUDE.md
 flows/                        Cross-page journeys (FlowShopping)
 support/
   ├─ PlaywrightMethods.js     The only file that talks to Playwright's locator API directly
@@ -134,6 +142,18 @@ support/
 | TC24 | regression | Checkout flow: adding 1 + 3 items updates the cart badge to 1, then 4 |
 | TC25 | regression | Checkout flow: cart lines (1 × $14.15, 3 × $48.41) and total $159.38 |
 | TC26 | regression | Checkout flow: Proceed to checkout opens the Sign-in step |
+| TC27 | with-bugs  | SCRUM-999 TC-001: Categories menu lists every API category plus Rentals |
+| TC28 | with-bugs  | SCRUM-999 TC-002: menu → Hand Tools opens `Category: Hand Tools` with products |
+| TC29 | with-bugs  | SCRUM-999 TC-003: menu → Power Tools opens `Category: Power Tools` with products |
+| TC30 | with-bugs  | SCRUM-999 TC-004: menu → Other opens `Category: Other` with products |
+| TC31 | with-bugs  | SCRUM-999 TC-005: menu → Rentals shows every rental product |
+| TC32 | with-bugs  | SCRUM-999 TC-007: Hand Tools filter lists exactly its API sub-categories |
+| TC33 | with-bugs  | SCRUM-999 TC-008: Power Tools filter lists exactly its API sub-categories |
+| TC34 | with-bugs  | SCRUM-999 TC-010: Hammer filter lists only Hammer products |
+| TC35 | with-bugs  | SCRUM-999 TC-022: Hand Tools pages list every product once; count = total |
+| TC36 | with-bugs  | SCRUM-999 TC-027: Categories menu has no UNDEFINED entry |
+| TC37 | with-bugs  | SCRUM-999 TC-028: no Categories menu entry leads to a 404 page |
+| TC38 | with-bugs  | SCRUM-999 TC-030: brand filter labels render HTML as text, no dialog opens |
 
 ---
 

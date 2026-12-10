@@ -57,6 +57,12 @@ export class PlaywrightMethods {
     return response;
   }
 
+  static async get_api_json(page, endpoint) {
+    const response = await page.request.get(environment.apiUrl + endpoint);
+    expect(response.status(), `GET ${environment.apiUrl + endpoint}`).toBeLessThan(400);
+    return response.json();
+  }
+
   static async click_on_element_when_visible(scope, selector, params) {
     const element = this.get_element(scope, selector, params);
     await expect(element).toBeVisible();

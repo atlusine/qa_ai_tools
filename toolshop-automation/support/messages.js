@@ -1,5 +1,12 @@
 export const pageTitles = {
   myAccount: "My account",
+  category: (categoryName) => `Category: ${categoryName}`,
+  rentals: "Rentals",
+  notFound: "Page Not Found",
+};
+
+export const navigationLabels = {
+  rentals: "Rentals",
 };
 
 export const alertMessages = {

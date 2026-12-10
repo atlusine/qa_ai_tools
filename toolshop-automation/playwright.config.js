@@ -3,6 +3,8 @@ const { defineConfig, devices } = require("@playwright/test");
 
 require("dotenv").config({ path: path.resolve(__dirname, ".env") });
 
+const isWithBugsSite = (process.env.BASE_URL || "").includes("with-bugs");
+
 module.exports = defineConfig({
   testDir: "./tests",
   outputDir: "./test-results",
@@ -12,6 +14,8 @@ module.exports = defineConfig({
   workers: process.env.CI ? 2 : 4,
   retries: 1,
   forbidOnly: true,
+  grep: isWithBugsSite ? /@with-bugs/ : undefined,
+  grepInvert: isWithBugsSite ? undefined : /@with-bugs/,
   reporter: process.env.CI
     ? [["list"], ["html", { outputFolder: "./report", open: "never" }], ["junit", { outputFile: "./test-reports/junit.xml" }]]
     : [["list"], ["html", { outputFolder: "./report", open: "never" }]],
