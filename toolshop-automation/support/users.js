@@ -6,6 +6,11 @@ export const users = {
   unregistered_user: {
     email: "not-registered-user@practicesoftwaretesting.com",
   },
+  contact_sender: {
+    firstName: "Test",
+    lastName: "User",
+    email: "contact-form-tester@example.com",
+  },
 };
 
 export function get_user_password() {

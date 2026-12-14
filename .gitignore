@@ -1,0 +1,6 @@
+.DS_Store
+.idea/
+.playwright-mcp/
+mobile-test-runs/
+
+*.mov

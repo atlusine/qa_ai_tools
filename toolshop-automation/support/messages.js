@@ -19,6 +19,9 @@ export const alertMessages = {
   catalog: {
     outOfStock: "Out of stock",
   },
+  contact: {
+    messageSent: "Thanks for your message! We will contact you shortly.",
+  },
 };
 
 export const validationMessages = {
