@@ -11,16 +11,18 @@ qa-ai-tools/
 ├── plugins/
 │   ├── qa-test-design/               # Lesson 2
 │   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/
-│   │       └── manual-test-cases/
-│   │           ├── SKILL.md
-│   │           └── references/       # templates, techniques, examples
+│   │   ├── skills/
+│   │   │   └── manual-test-cases/
+│   │   │       ├── SKILL.md
+│   │   │       └── references/       # templates, techniques, examples
+│   │   └── evals/                    # skill evals (claude plugin eval)
 │   ├── qa-bug-investigation/         # Lesson 3
 │   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/
-│   │       └── bug-report/
-│   │           ├── SKILL.md
-│   │           └── references/       # Jira template, worked example
+│   │   ├── skills/
+│   │   │   └── bug-report/
+│   │   │       ├── SKILL.md
+│   │   │       └── references/       # Jira template, worked example
+│   │   └── evals/                    # skill evals (claude plugin eval)
 │   └── qa-automation/                # Lessons 4–5: skills + agents/
 ├── toolshop-automation/              # Playwright E2E framework for practicesoftwaretesting.com
 │   ├── CLAUDE.md                     # routes to rules / skills / commands / agents
@@ -71,6 +73,33 @@ Ask Claude something like:
 - "Give me test cases for the login form as CSV for TestRail"
 - "Write a bug report: the total stays discounted after I remove the coupon"
 - "Turn these notes into a Jira bug: …"
+
+## Skill evals
+
+Each finished plugin has an `evals/` folder that checks its skill does what its `SKILL.md` promises. The checks use Claude Code's built-in runner, `claude plugin eval`.
+
+| Plugin | Case | Checks that the skill… |
+|--------|------|------------------------|
+| `qa-bug-investigation` | `asks-for-missing-info` | asks for the missing bug type and environment instead of writing a report with invented details |
+| `qa-bug-investigation` | `drafts-and-waits-for-approval` | writes an `[FE] … when …` draft with all sections, then asks "Do you approve creating this bug?" without filing it |
+| `qa-test-design` | `covers-negative-and-boundaries` | covers negative cases and the length boundaries 2, 3, 20 and 21 |
+| `qa-test-design` | `traceability-matrix` | ends with a traceability matrix whose last column is **Test Designed**, never "Covered" or "Passed" |
+
+A case is a folder with `prompt.md` (what the user asks) and `graders/`. Each case uses three kinds of grader:
+
+- `tool_used`: did the skill load?
+- `regex`: quick text checks on the reply
+- `llm`: a short rubric that a judge model scores
+
+Run a suite:
+
+```bash
+claude plugin eval plugins/qa-bug-investigation --runs 1
+claude plugin eval plugins/qa-test-design --runs 1
+claude plugin eval plugins/qa-test-design --case traceability-matrix   # one case
+```
+
+By default the runner also runs every case **without** the plugin and reports how much the skill improves the score. Every run is a real Claude session on your account, so it uses your Claude usage. Use `--runs 1` while editing a case, and drop it (default: 3 runs) to check a change properly. Results go to `plugins/<plugin>/evals/results/`, which is gitignored.
 
 ## Automation framework (`toolshop-automation/`)
 
