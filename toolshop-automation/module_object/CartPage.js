@@ -32,6 +32,11 @@ export class CartPage {
     await PlaywrightMethods.assert_toast_message(this.page, SELECTORS.toastMessage, alertMessages.cart.productDeleted);
   }
 
+  async proceed_to_checkout() {
+    await PlaywrightMethods.click_on_element_when_visible(this.page, SELECTORS.cartProceedToCheckoutButton);
+    await PlaywrightMethods.assert_element_visible(this.page, SELECTORS.checkoutGuestTab);
+  }
+
   async assert_product_in_cart(productName, quantity) {
     const row = this.get_cart_row(productName);
     await PlaywrightMethods.assert_element_visible(row, SELECTORS.cartRowProductTitle);
@@ -44,10 +49,6 @@ export class CartPage {
     await PlaywrightMethods.assert_element_has_text(row, SELECTORS.cartRowUnitPrice, this.format_price(unitPrice));
     await PlaywrightMethods.assert_element_has_text(row, SELECTORS.cartRowLinePrice, expectedLinePrice);
     await PlaywrightMethods.assert_element_has_text(this.page, SELECTORS.cartTotal, expectedLinePrice);
-  }
-
-  async proceed_to_checkout() {
-    await PlaywrightMethods.click_on_element_when_visible(this.page, SELECTORS.cartProceedToCheckoutButton);
   }
 
   async assert_cart_line(productName, quantity, unitPrice) {
