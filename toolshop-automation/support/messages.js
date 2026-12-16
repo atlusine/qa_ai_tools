@@ -9,6 +9,11 @@ export const alertMessages = {
     productDeleted: "Product deleted.",
     emptyCart: "The cart is empty. Nothing to display.",
   },
+  checkout: {
+    guestContinuing: (firstName, lastName, email) => `Continuing as guest: ${firstName} ${lastName} (${email})`,
+    paymentSuccessful: "Payment was successful",
+    orderConfirmed: (invoiceNumber) => `Thanks for your order! Your invoice number is ${invoiceNumber}.`,
+  },
   login: {
     invalidCredentials: "Invalid email or password",
   },
